@@ -1,0 +1,133 @@
+.jobSidebar {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.sideCard {
+  padding: 20px;
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.sidebarHeading {
+  margin: 0 0 19px;
+  color: var(--job-title);
+  font: 800 14px/1.4 'Manrope', sans-serif;
+}
+
+.jobFacts {
+  display: grid;
+  gap: 15px;
+  margin: 0;
+}
+
+.jobFacts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+}
+
+.jobFacts dt {
+  color: var(--text-muted);
+}
+
+.jobFacts dd {
+  margin: 0;
+  color: var(--job-title);
+  font-weight: 700;
+  text-align: right;
+}
+
+.applyButton {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.applyButton:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.applyButton:disabled:hover {
+  background: var(--green-dark);
+}
+
+.applyNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 11px 10px;
+  border-radius: 8px;
+  background: var(--note-bg);
+  color: var(--note-text);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.applyNote i {
+  flex: 0 0 auto;
+  padding-top: 2px;
+  color: var(--green);
+}
+
+.applySuccess {
+  background: var(--surface-mint);
+  color: var(--green-soft-text);
+}
+
+.applySuccess i {
+  color: var(--green);
+}
+
+.appliedApplicationsLink {
+  display: inline-flex;
+  margin-top: 11px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.appliedApplicationsLink:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
+
+.sectionKicker {
+  display: block;
+  margin-bottom: 11px;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .9px;
+}
+
+.companyCardHeading {
+  margin: 0 0 10px;
+  color: var(--job-title);
+  font: 700 15px/1.4 'Manrope', sans-serif;
+}
+
+.companyDescription {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+@media (max-width: 680px) {
+  .jobSidebar {
+    position: static;
+    grid-row: 1;
+  }
+
+  .sideCard {
+    padding: 17px;
+  }
+}

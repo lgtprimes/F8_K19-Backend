@@ -1,0 +1,155 @@
+.jobCard {
+  display: flex;
+  gap: 16px;
+  padding: 19px;
+  border: 1px solid #e8eeea;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.jobCard:hover {
+  transform: translateY(-2px);
+  border-color: #bdd9ca;
+  box-shadow: 0 9px 24px rgba(24,62,43,.07);
+}
+
+.companyLogo {
+  display: grid;
+  width: 55px;
+  height: 55px;
+  flex: 0 0 55px;
+  place-items: center;
+  border: 1px solid #dcece3;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #eff9f2, #dcefe4);
+  color: var(--green-dark);
+  font: 800 23px 'Manrope', sans-serif;
+}
+
+.jobCardMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.jobCardTopline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.jobTag {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #edf8f1;
+  color: #27835d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .45px;
+}
+
+.jobDeadline {
+  color: #9aa49f;
+  font-size: 11px;
+}
+
+.jobTitle {
+  overflow: hidden;
+  margin: 10px 0 5px;
+  color: #253b31;
+  font: 700 16px/1.4 'Manrope', sans-serif;
+  text-overflow: ellipsis;
+}
+
+.jobTitle a:hover {
+  color: var(--green-dark);
+}
+
+.detailLink {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.companyName {
+  margin: 0;
+  color: #75827b;
+  font-size: 12px;
+}
+
+.companyName span {
+  margin: 0 4px;
+  color: #bcc7c1;
+}
+
+.jobMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.jobMeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #f5f7f6;
+  color: #65746c;
+  font-size: 11px;
+}
+
+.metaIcon {
+  color: #16835d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.salaryIcon {
+  font-size: 12px;
+}
+
+.jobCardBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f3f1;
+}
+
+.jobCategory {
+  color: #8b9690;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .jobCard {
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .companyLogo {
+    width: 43px;
+    height: 43px;
+    flex-basis: 43px;
+    font-size: 19px;
+  }
+
+  .jobTitle {
+    font-size: 14px;
+  }
+
+  .jobMeta {
+    gap: 6px;
+  }
+
+  .jobMeta > span {
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+}

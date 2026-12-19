@@ -1,0 +1,57 @@
+.jobResults {
+  display: grid;
+  gap: 13px;
+}
+
+.stateCard {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  border: 1px solid #e8eeea;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+
+.stateCard p {
+  max-width: 400px;
+  margin: 7px 0 17px;
+  color: #78867e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.stateCard h3 {
+  margin: 14px 0 0;
+  color: #284036;
+  font: 700 16px 'Manrope', sans-serif;
+}
+
+.stateError .stateSymbol {
+  background: #fff0ed;
+  color: #c65a42;
+}
+
+.stateSymbol {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf7f1;
+  color: var(--green);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.spinner {
+  width: 29px;
+  height: 29px;
+  border: 3px solid #dceee4;
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}

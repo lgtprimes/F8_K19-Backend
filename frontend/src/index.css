@@ -1,0 +1,222 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #172a26;
+  background: #f5f7f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --green: #07875c;
+  --green-dark: #056b49;
+  --ink: #172a26;
+  --muted: #74817d;
+  --line: #e7ece9;
+  --surface: #fff;
+  --surface-subtle: #f5f7f6;
+  --surface-mint: #edf8f1;
+  --job-title: #253b31;
+  --text-body: #65746c;
+  --text-muted: #75827b;
+  --text-soft: #9aa49f;
+  --green-muted: #16835d;
+  --green-soft-text: #27835d;
+  --border-card: #e8eeea;
+  --border-divider: #f0f3f1;
+  --border-mint: #dcece3;
+  --card-shadow: 0 9px 24px rgba(24, 62, 43, .07);
+  --company-mark-bg: linear-gradient(145deg, #eff9f2, #dcefe4);
+  --note-bg: #f2f8f4;
+  --note-text: #65756c;
+  --focus-ring: rgba(7, 135, 92, .16);
+  --error-bg: #fff1f0;
+  --error-text: #a83232;
+  --overlay-scrim: rgba(0, 0, 0, .48);
+  --status-pending-bg: #fff7e6;
+  --status-pending-text: #8c6914;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  min-height: 100%;
+}
+
+body {
+  min-width: 360px;
+  background-color: #f5f7f6;
+  font-size: 14px;
+}
+
+[data-theme='dark'] {
+  --surface: #202327;
+  --surface-subtle: #151719;
+  --surface-mint: rgba(7, 135, 92, .16);
+  --job-title: #eff1f3;
+  --text-body: #c8cdd1;
+  --text-muted: #adb4ba;
+  --text-soft: #90989f;
+  --green-muted: #5bc49a;
+  --green-soft-text: #70d3a7;
+  --border-card: #353a40;
+  --border-divider: #30353a;
+  --border-mint: #39434a;
+  --card-shadow: 0 9px 24px rgba(0, 0, 0, .22);
+  --company-mark-bg: linear-gradient(145deg, #30363b, #292e33);
+  --note-bg: #292d31;
+  --note-text: #c8cdd1;
+  --focus-ring: rgba(91, 196, 154, .22);
+  --error-bg: #3a2929;
+  --error-text: #ffb4ab;
+  --overlay-scrim: rgba(0, 0, 0, .64);
+  --status-pending-bg: #3a3425;
+  --status-pending-text: #e5c779;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.button {
+  min-height: 40px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.button-quiet {
+  color: #475751;
+}
+
+.button-quiet:hover {
+  background: #f5f8f6;
+}
+
+.button-outline {
+  border-color: #b6d9ca;
+  color: var(--green-dark);
+}
+
+.button-outline:hover {
+  background: #eff8f3;
+}
+
+.button-company {
+  background: #eaf5ef;
+  color: #126a4c;
+}
+
+.button-search {
+  min-height: 49px;
+  padding: 0 24px;
+  background: var(--green);
+  color: #fff;
+}
+
+.button-search:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.button-search span {
+  margin-right: 5px;
+  font-size: 18px;
+  vertical-align: -1px;
+}
+
+.button-refresh {
+  border-color: #dce8e1;
+  background: #fff;
+  color: #4a6558;
+}
+
+.button-refresh span {
+  margin-right: 5px;
+  color: var(--green);
+  font-size: 17px;
+}
+
+.button-profile {
+  width: 100%;
+  border-color: #b9ddca;
+  color: var(--green-dark);
+}
+
+.button-profile:hover {
+  background: #f1f8f4;
+}
+
+.button-detail {
+  min-height: 32px;
+  padding: 0 11px;
+  border-color: #d7e9df;
+  color: var(--green-dark);
+  font-size: 11px;
+}
+
+.button-detail:hover {
+  background: #f0f8f3;
+}
+
+.button-detail span {
+  margin-left: 4px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  body {
+    min-width: 320px;
+  }
+}

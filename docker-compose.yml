@@ -1,0 +1,28 @@
+services:
+  api:
+    container_name: k019-api
+    image: node:25
+    working_dir: /app/api
+    env_file:
+      - ./api/.env
+    volumes:
+      - ./api:/app/api
+    ports:
+      - 3000:3000
+    command: ['npm', 'run', 'start:dev']
+
+#  docker compose run --rm api bash 
+#  dùng để tạo một container tạm thời dựa trên dịch vụ api trong file cấu hình và 
+#  mở trực tiếp cửa sổ dòng lệnh (bash shell) bên trong container đó.
+
+  db: 
+    container_name: k019-db
+    image: postgres:17
+    ports:
+      - 3001:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: default
+    volumes:
+      - ./api/data/postgresql:/var/lib/postgresql/data

@@ -1,0 +1,116 @@
+import { InjectRepository } from "@nestjs/typeorm";
+import { BaseService } from "../common/base.service.js";
+import { CompanyEntity } from "./entities/company.entity.js";
+import { DeepPartial, Repository } from "typeorm";
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { CreateCompanyDTO } from "./dto/create-company.dto.js";
+import { UserEntity, UserRole } from "../users/entities/user.entity.js";
+import { UpdateCompanyDTO } from "./dto/update-company.dto.js";
+
+
+@Injectable()
+export class CompanyService extends BaseService<CompanyEntity> {
+    constructor(@InjectRepository(CompanyEntity)
+        private readonly companyRepository: Repository<CompanyEntity>) {
+        super(companyRepository)
+    }
+
+    async getActiveList(): Promise<CompanyEntity[]> {
+      return this.companyRepository.find({
+        where: { active: true },
+        order: { id: 'ASC' },
+      });
+    }
+
+    override async create(data: DeepPartial<CompanyEntity>) {
+    try {
+      return await super.create(data);
+    } catch (error: any) {
+      const dbCode = error?.code ?? error?.driverError?.code;
+      if (dbCode === '23505') {
+        throw new ConflictException('Mã số thuế hoặc dữ liệu duy nhất đã tồn tại');
+      }
+      throw error;
+    }
+  }
+
+  async findByUserId(userId: number): Promise<CompanyEntity | null> {
+    return this.companyRepository
+      .createQueryBuilder('company')
+      .innerJoin(UserEntity, 'user', 'user.id = company.userId')
+      .where('user.id = :userId', { userId })
+      .getOne();
+  }
+
+  async getForUser(userId: number): Promise<CompanyEntity> {
+    const company = await this.findByUserId(userId);
+    if (!company) {
+      throw new NotFoundException('Tài khoản chưa có hồ sơ công ty');
+    }
+
+    return company;
+  }
+
+  async createForUser(userId: number, data: CreateCompanyDTO): Promise<CompanyEntity> {
+    const existingProfile = await this.findByUserId(userId);
+
+    if (existingProfile) {
+      throw new ConflictException('Tài khoản đã có hồ sơ công ty');
+    }
+
+    return this.create({
+      ...data,
+      userId,
+    });
+  }
+
+  async updateForUser(
+    companyId: number,
+    userId: number,
+    role: UserRole,
+    data: UpdateCompanyDTO,
+  ): Promise<CompanyEntity> {
+    await this.assertAccess(companyId, userId, role);
+    return this.update(companyId, data);
+  }
+
+  async removeForUser(
+    companyId: number,
+    userId: number,
+    role: UserRole,
+  ): Promise<void> {
+    await this.assertAccess(companyId, userId, role);
+    return this.remove(companyId);
+  }
+
+  private async assertAccess(
+    companyId: number,
+    userId: number,
+    role: UserRole,
+  ): Promise<void> {
+    if (role === UserRole.ADMIN) {
+      await this.getOne(companyId);
+      return;
+    }
+
+    if (role !== UserRole.COMPANY) {
+      throw new ForbiddenException('Bạn không có quyền truy cập hồ sơ công ty');
+    }
+
+    const company = await this.companyRepository
+      .createQueryBuilder('company')
+      .innerJoin(UserEntity, 'user', 'user.id = company.userId')
+      .where('company.id = :companyId', { companyId })
+      .andWhere('user.id = :userId', { userId })
+      .getOne();
+
+    if (!company) {
+      throw new NotFoundException('Không tìm thấy hồ sơ công ty hoặc bạn không có quyền truy cập');
+    }
+  }
+}

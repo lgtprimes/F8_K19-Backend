@@ -1,0 +1,141 @@
+.card {
+  min-width: 0;
+  padding: 21px 22px;
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.statusopen {
+  background: var(--surface-mint);
+  color: var(--green-soft-text);
+}
+
+.statusclosed {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+
+.statusexpired {
+  background: var(--status-pending-bg);
+  color: var(--status-pending-text);
+}
+
+.deadline {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.title {
+  overflow: hidden;
+  margin: 14px 0 0;
+  color: var(--job-title);
+  font: 800 17px/1.45 'Manrope', sans-serif;
+  text-overflow: ellipsis;
+}
+
+.title a:hover {
+  color: var(--green);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  margin-top: 15px;
+  color: var(--text-body);
+  font-size: 11px;
+}
+
+.details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.details i {
+  color: var(--green-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 19px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-divider);
+}
+
+.secondaryButton,
+.statusButton,
+.closeButton,
+.confirmButton {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.secondaryButton {
+  border-color: var(--border-card);
+  background: var(--surface);
+  color: var(--text-body);
+}
+
+.secondaryButton:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.closeButton,
+.confirmButton {
+  border-color: var(--border-card);
+  background: var(--surface-subtle);
+  color: var(--text-body);
+}
+
+.actionError {
+  margin: 12px 0 0;
+  color: var(--error-text);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.confirmText {
+  margin: 0;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 17px;
+  }
+
+  .cardHeader {
+    align-items: flex-start;
+  }
+
+  .deadline {
+    text-align: right;
+  }
+}

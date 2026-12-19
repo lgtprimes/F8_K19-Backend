@@ -1,0 +1,63 @@
+.contentSection {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding-top: 46px;
+  padding-bottom: 64px;
+}
+
+.sectionKicker {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+}
+
+.sectionHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 22px;
+}
+
+.sectionHeading h2 {
+  margin: 7px 0 5px;
+  color: #1b3029;
+  font: 800 25px 'Manrope', sans-serif;
+  letter-spacing: -.7px;
+}
+
+.sectionDescription {
+  margin: 0;
+  color: #7c8984;
+  font-size: 13px;
+}
+
+.jobsLayout {
+  display: grid;
+  grid-template-columns: 258px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.jobResultsColumn {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  align-content: start;
+  scroll-margin-top: 20px;
+}
+
+@media (max-width: 720px) {
+  .contentSection {
+    width: min(100% - 30px, 560px);
+    padding-top: 34px;
+  }
+
+  .sectionHeading h2 {
+    font-size: 22px;
+  }
+
+  .jobsLayout {
+    grid-template-columns: 1fr;
+  }
+}

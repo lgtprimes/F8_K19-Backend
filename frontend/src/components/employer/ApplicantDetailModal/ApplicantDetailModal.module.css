@@ -1,0 +1,107 @@
+.details {
+  display: grid;
+  gap: 20px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.avatar {
+  display: grid;
+  width: 49px;
+  height: 49px;
+  flex: 0 0 49px;
+  place-items: center;
+  border: 1px solid var(--border-mint);
+  border-radius: 50%;
+  background: var(--company-mark-bg);
+  color: var(--green-muted);
+  font: 800 18px 'Manrope', sans-serif;
+}
+
+.identityCopy {
+  min-width: 0;
+}
+
+.identityCopy h3 {
+  overflow: hidden;
+  margin: 0 0 4px;
+  color: var(--job-title);
+  font: 800 16px/1.4 'Manrope', sans-serif;
+  text-overflow: ellipsis;
+}
+
+.identityCopy p {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.statusBadge {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.statusPending {
+  background: var(--status-pending-bg);
+  color: var(--status-pending-text);
+}
+
+.statusApproved {
+  background: var(--surface-mint);
+  color: var(--green-soft-text);
+}
+
+.statusRejected {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.detailSection {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-divider);
+}
+
+.detailSection h4 {
+  margin: 0 0 8px;
+  color: var(--job-title);
+  font: 700 12px/1.4 'Manrope', sans-serif;
+}
+
+.detailSection p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.detailSection .muted {
+  color: var(--text-muted);
+}
+
+.cvLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}

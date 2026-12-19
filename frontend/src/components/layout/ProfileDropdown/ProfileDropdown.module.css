@@ -1,0 +1,221 @@
+.accountMenu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.avatarButton {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #d5e8dc;
+  border-radius: 50%;
+  background: #eaf5ef;
+  color: var(--green-dark);
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.avatarButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(24, 62, 43, .12);
+}
+
+.avatarButton:focus-visible,
+.menuAction:focus-visible,
+.logoutButton:focus-visible,
+.backButton:focus-visible {
+  outline: 3px solid rgba(7, 135, 92, .2);
+  outline-offset: 2px;
+}
+
+.avatarInitials {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font: 800 14px 'Manrope', sans-serif;
+}
+
+.avatarFallback {
+  background: #eaf5ef;
+}
+
+.avatarImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dropdown {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 30px);
+  padding: 8px;
+  border: 1px solid #e8eeea;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 42px rgba(24, 62, 43, .16);
+}
+
+.userSummary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+}
+
+.summaryAvatar {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #d5e8dc;
+  border-radius: 50%;
+  background: #eaf5ef;
+  color: var(--green-dark);
+}
+
+.userDetails {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 3px;
+}
+
+.userName {
+  overflow: hidden;
+  max-width: 235px;
+  color: #203b30;
+  font: 700 14px 'Manrope', sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userEmail {
+  overflow: hidden;
+  max-width: 235px;
+  color: #7c8984;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleBadge {
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #edf8f1;
+  color: #27835d;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.divider {
+  height: 1px;
+  margin: 5px 2px;
+  background: #edf1ee;
+}
+
+.menuAction,
+.logoutButton,
+.backButton {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #344a3f;
+  text-align: left;
+  transition: background .16s ease;
+}
+
+.menuAction:hover,
+.logoutButton:hover,
+.backButton:hover {
+  background: #f3f7f4;
+}
+
+.actionIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0f5f2;
+  color: #50675b;
+  font-size: 14px;
+}
+
+.actionCopy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.actionCopy strong {
+  color: #344a3f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.actionCopy small,
+.comingSoon {
+  color: #8a9690;
+  font-size: 10px;
+}
+
+.accountArea {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 10px;
+}
+
+.logoutButton {
+  color: #a34343;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.logoutButton .actionIcon {
+  background: #fbefef;
+  color: #a34343;
+}
+
+.backButton {
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.backButton > i {
+  width: 32px;
+  color: #5a7165;
+  text-align: center;
+}
+
+.settingRow {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 10px;
+}
+
+.comingSoon {
+  white-space: nowrap;
+}
