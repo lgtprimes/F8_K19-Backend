@@ -65,23 +65,29 @@
   gap: 13px;
 }
 
-.companyLogo {
-  display: grid;
-  width: 55px;
-  height: 55px;
-  flex: 0 0 55px;
-  place-items: center;
-  border: 1px solid var(--border-mint);
-  border-radius: 12px;
-  background: var(--company-mark-bg);
+.companyIdentity,
+.companyIdentityLink {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+}
+
+.companyIdentityLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.companyIdentityLink:hover .companyName,
+.companyIdentityLink:focus-visible .companyName {
   color: var(--green-dark);
-  font: 800 23px 'Manrope', sans-serif;
 }
 
 .companyInfo {
   display: grid;
   justify-items: start;
   gap: 7px;
+  min-width: 0;
 }
 
 .jobTag {
@@ -275,6 +281,10 @@
 
   .jobHeader {
     padding: 22px 19px 19px;
+  }
+
+  .jobTopline {
+    align-items: flex-start;
   }
 
   .jobSections {

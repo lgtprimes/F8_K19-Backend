@@ -11,7 +11,19 @@ import {
 import { CreateCompanyDTO } from "./dto/create-company.dto.js";
 import { UserEntity, UserRole } from "../users/entities/user.entity.js";
 import { UpdateCompanyDTO } from "./dto/update-company.dto.js";
+import { JobEntity } from "../jobs/entities/job.entity.js";
+import { PublicCompanyDTO } from "./dto/public-company.dto.js";
 
+type PublicCompanyRaw = {
+  id: number | string;
+  name: string;
+  name_eng: string | null;
+  description: string | null;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  open_jobs_count: number | string;
+};
 
 @Injectable()
 export class CompanyService extends BaseService<CompanyEntity> {
@@ -20,11 +32,78 @@ export class CompanyService extends BaseService<CompanyEntity> {
         super(companyRepository)
     }
 
-    async getActiveList(): Promise<CompanyEntity[]> {
-      return this.companyRepository.find({
-        where: { active: true },
-        order: { id: 'ASC' },
-      });
+    async getPublicList(keyword?: string, hiringOnly = false): Promise<PublicCompanyDTO[]> {
+      const query = this.createPublicCompanyQuery();
+      const searchTerm = keyword?.trim();
+
+      if (searchTerm) {
+        const keywordPattern = `%${searchTerm.replace(/[!%_]/g, '!$&')}%`;
+        query.andWhere(
+          "(company.name ILIKE :keyword ESCAPE '!' OR COALESCE(company.nameEng, '') ILIKE :keyword ESCAPE '!' OR COALESCE(company.description, '') ILIKE :keyword ESCAPE '!')",
+          { keyword: keywordPattern },
+        );
+      }
+
+      if (hiringOnly) {
+        query.having('COUNT(job.id) > 0');
+      }
+
+      const rows = await query
+        .orderBy('company.name', 'ASC')
+        .addOrderBy('company.id', 'ASC')
+        .getRawMany<PublicCompanyRaw>();
+
+      return rows.map((row) => this.mapPublicCompany(row));
+    }
+
+    async getPublicById(companyId: number): Promise<PublicCompanyDTO> {
+      if (!Number.isSafeInteger(companyId) || companyId <= 0) {
+        throw new NotFoundException('Không tìm thấy công ty');
+      }
+
+      const row = await this.createPublicCompanyQuery()
+        .andWhere('company.id = :companyId', { companyId })
+        .getRawOne<PublicCompanyRaw>();
+
+      if (!row) {
+        throw new NotFoundException('Không tìm thấy công ty');
+      }
+
+      return this.mapPublicCompany(row);
+    }
+
+    private createPublicCompanyQuery() {
+      return this.companyRepository
+        .createQueryBuilder('company')
+        .leftJoin(
+          JobEntity,
+          'job',
+          'job.companyId = company.id AND job.active = true AND job.deletedAt IS NULL AND (job.dueDate IS NULL OR job.dueDate >= CURRENT_DATE)',
+        )
+        .select('company.id', 'id')
+        .addSelect('company.name', 'name')
+        .addSelect('company.nameEng', 'name_eng')
+        .addSelect('company.description', 'description')
+        .addSelect('company.email', 'email')
+        .addSelect('company.phone', 'phone')
+        .addSelect('company.website', 'website')
+        .addSelect('COUNT(job.id)', 'open_jobs_count')
+        .where('company.active = true')
+        .andWhere('company.deletedAt IS NULL')
+        .groupBy('company.id');
+    }
+
+    private mapPublicCompany(row: PublicCompanyRaw): PublicCompanyDTO {
+      return {
+        id: Number(row.id),
+        name: row.name,
+        nameEng: row.name_eng,
+        description: row.description,
+        email: row.email,
+        phone: row.phone,
+        website: row.website,
+        openJobsCount: Number(row.open_jobs_count),
+      };
     }
 
     override async create(data: DeepPartial<CompanyEntity>) {

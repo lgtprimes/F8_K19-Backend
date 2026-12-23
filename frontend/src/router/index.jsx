@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { USER_ROLES } from '../constants/userRoles.js'
 import MainLayout from '../layouts/MainLayout.jsx'
+import CompaniesPage from '../pages/companies/CompaniesPage.jsx'
+import CompanyDetailPage from '../pages/companies/CompanyDetailPage.jsx'
 import JobDetailPage from '../pages/jobs/JobDetailPage.jsx'
 import MyApplicationsPage from '../pages/applications/MyApplicationsPage.jsx'
 import JobsPage from '../pages/jobs/JobsPage.jsx'
@@ -22,6 +24,14 @@ const router = createBrowserRouter([
       {
         path: '/jobs/:id',
         element: <JobDetailPage />,
+      },
+      {
+        path: '/companies',
+        element: <CompaniesPage />,
+      },
+      {
+        path: '/companies/:id',
+        element: <CompanyDetailPage />,
       },
       {
         path: '/applications',

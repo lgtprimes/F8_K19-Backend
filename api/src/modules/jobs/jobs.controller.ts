@@ -62,12 +62,14 @@ export class JobsController {
         @Query('limit') limit?: string,
         @Query('keyword') keyword?: string,
         @Query('workType') workType?: string,
+        @Query('companyId') companyId?: string,
     ): Promise<{ items: JobDTO[]; workTypes: string[]; pagination: PaginationMeta }> {
         const result = await this.jobService.getPaginatedListWithRelations({
             page,
             limit,
             keyword,
             workType,
+            companyId,
         });
 
         return {
@@ -91,6 +93,20 @@ export class JobsController {
     async findMine(@Req() req: AuthenticatedRequest): Promise<JobDTO[]> {
         const jobs = await this.jobService.getForCompany(req.user.sub);
         return JobDTO.fromPlainArray(jobs);
+    }
+
+    @Get(':id/related')
+    @UseInterceptors(TransformInterceptor)
+    @ApiResponse({
+        status: 200,
+        description: 'Lấy danh sách việc làm liên quan thành công',
+    })
+    async findRelated(@Param('id', ParseIntPipe) id: number) {
+        const result = await this.jobService.getRelatedJobs(id);
+        return {
+            items: JobDTO.fromPlainArray(result.items),
+            matchType: result.matchType,
+        };
     }
 
     @Get(':id')

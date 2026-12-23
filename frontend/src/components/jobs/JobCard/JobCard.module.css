@@ -1,4 +1,5 @@
 .jobCard {
+  position: relative;
   display: flex;
   gap: 16px;
   padding: 19px;
@@ -8,23 +9,15 @@
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 
-.jobCard:hover {
+.jobCardClickable {
+  cursor: pointer;
+}
+
+.jobCardClickable:hover,
+.jobCardClickable:focus-within {
   transform: translateY(-2px);
   border-color: #bdd9ca;
   box-shadow: 0 9px 24px rgba(24,62,43,.07);
-}
-
-.companyLogo {
-  display: grid;
-  width: 55px;
-  height: 55px;
-  flex: 0 0 55px;
-  place-items: center;
-  border: 1px solid #dcece3;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #eff9f2, #dcefe4);
-  color: var(--green-dark);
-  font: 800 23px 'Manrope', sans-serif;
 }
 
 .jobCardMain {
@@ -66,10 +59,33 @@
   color: var(--green-dark);
 }
 
+.jobTitle a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.jobCardClickable:focus-within .jobTitle a::after {
+  border-radius: 12px;
+  outline: 2px solid #16835d;
+  outline-offset: 3px;
+}
+
 .detailLink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 7px;
   text-decoration: none;
+}
+
+.detailLink i {
+  transition: transform .18s ease;
+}
+
+.jobCardClickable:hover .detailLink i,
+.jobCardClickable:focus-within .detailLink i {
+  transform: translateX(3px);
 }
 
 .companyName {
@@ -131,13 +147,6 @@
   .jobCard {
     gap: 11px;
     padding: 14px;
-  }
-
-  .companyLogo {
-    width: 43px;
-    height: 43px;
-    flex-basis: 43px;
-    font-size: 19px;
   }
 
   .jobTitle {

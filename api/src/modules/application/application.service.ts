@@ -73,6 +73,7 @@ type ApplicationSummaryRaw = {
     candidate_summary_id: number | string | null;
     candidate_summary_name: string | null;
     candidate_summary_email: string | null;
+    candidate_summary_user_email: string | null;
 };
 
 @Injectable()
@@ -215,7 +216,8 @@ export class ApplicationService extends BaseService<ApplicationEntity> {
             .addSelect('company.name', 'company_summary_name')
             .addSelect('candidate.id', 'candidate_summary_id')
             .addSelect('candidate.name', 'candidate_summary_name')
-            .addSelect('candidate.email', 'candidate_summary_email');
+            .addSelect('candidate.email', 'candidate_summary_email')
+            .addSelect('candidateUser.email', 'candidate_summary_user_email');
 
         if (role === UserRole.ADMIN) {
             return query;
@@ -263,7 +265,7 @@ export class ApplicationService extends BaseService<ApplicationEntity> {
             : {
                 id: Number(row.candidate_summary_id),
                 name: row.candidate_summary_name ?? '',
-                email: row.candidate_summary_email,
+                email: row.candidate_summary_user_email ?? row.candidate_summary_email,
             };
 
         return {

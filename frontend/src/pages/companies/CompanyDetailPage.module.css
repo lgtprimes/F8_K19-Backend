@@ -1,0 +1,300 @@
+.page {
+  flex: 1;
+  background: var(--surface-subtle);
+}
+
+.pageContent {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 26px 0 64px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 17px;
+  color: #849089;
+  font-size: 11px;
+}
+
+.breadcrumb a {
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.companyBanner,
+.contentCard,
+.infoCard,
+.stateCard {
+  border: 1px solid var(--border-card);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--card-shadow);
+}
+
+.companyBanner {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(255,255,255,.72), transparent 25%),
+    linear-gradient(120deg, #e5f5eb, #f3faf5 60%, #e9f4f3);
+}
+
+.bannerInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.eyebrow,
+.sectionKicker {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.bannerInfo h1 {
+  margin: 6px 0 4px;
+  color: #1b3029;
+  font: 800 clamp(21px, 3vw, 29px)/1.3 'Manrope', sans-serif;
+}
+
+.englishName {
+  margin: 0 0 9px;
+  color: #728078;
+  font-size: 12px;
+}
+
+.openJobsBadge {
+  display: inline-flex;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: #27835d;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.websiteButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.companyLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(230px, 3fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.mainColumn {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+.contentCard,
+.infoCard {
+  padding: 23px;
+}
+
+.contentCard h2,
+.jobsHeading h2,
+.infoCard h2 {
+  margin: 6px 0 9px;
+  color: #253b31;
+  font: 800 17px/1.4 'Manrope', sans-serif;
+}
+
+.description,
+.muted {
+  margin: 0;
+  color: #65746c;
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.muted {
+  color: #849089;
+}
+
+.jobsSection {
+  display: grid;
+  gap: 14px;
+  scroll-margin-top: 20px;
+}
+
+.jobsHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.jobsHeading h2 {
+  margin-bottom: 4px;
+  font-size: 20px;
+}
+
+.jobsHeading p {
+  margin: 0;
+  color: #7c8984;
+  font-size: 11px;
+}
+
+.jobList {
+  display: grid;
+  gap: 13px;
+}
+
+.infoCard {
+  position: sticky;
+  top: 20px;
+}
+
+.infoCard h2 {
+  margin: 0 0 18px;
+}
+
+.infoCard dl {
+  display: grid;
+  gap: 15px;
+  margin: 0;
+}
+
+.infoCard dl > div {
+  display: grid;
+  gap: 4px;
+}
+
+.infoCard dt {
+  color: #849089;
+  font-size: 10px;
+}
+
+.infoCard dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #30443a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.infoCard dd a {
+  color: var(--green-dark);
+}
+
+.updatedAt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #eef2ef;
+  color: #8a9690;
+  font-size: 10px;
+}
+
+.stateCard {
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  text-align: center;
+}
+
+.stateIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf7f1;
+  color: var(--green);
+  font-size: 19px;
+}
+
+.errorIcon {
+  background: #fff0ed;
+  color: #c65a42;
+}
+
+.stateCard h1,
+.stateCard h2 {
+  margin: 12px 0 0;
+  color: #284036;
+  font: 700 17px/1.4 'Manrope', sans-serif;
+}
+
+.stateCard p {
+  margin: 8px 0 13px;
+  color: #78867e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.stateButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #dceee4;
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 760px) {
+  .companyLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .infoCard {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .pageContent {
+    width: min(100% - 30px, 560px);
+    padding-top: 20px;
+  }
+
+  .companyBanner {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .bannerInfo {
+    flex-basis: calc(100% - 85px);
+  }
+
+  .websiteButton {
+    width: 100%;
+  }
+
+  .contentCard,
+  .infoCard {
+    padding: 18px;
+  }
+}

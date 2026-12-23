@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import ApplyJobModal from '../../components/applications/ApplyJobModal/ApplyJobModal.jsx'
 import LoginPromptModal from '../../components/auth/LoginPromptModal/LoginPromptModal.jsx'
+import CompanyAvatar from '../../components/common/CompanyAvatar/CompanyAvatar.jsx'
 import JobDetailSidebar from '../../components/jobs/JobDetailSidebar/JobDetailSidebar.jsx'
-import { getJobById } from '../../services/jobs.js'
-import { formatDeadline, formatExperience, formatSalary, getCompanyInitial } from '../../utils/formatters.js'
+import RelatedJobsSection from '../../components/jobs/RelatedJobsSection/RelatedJobsSection.jsx'
+import { getJobById, getRelatedJobs } from '../../services/jobs.js'
+import { formatDeadline, formatExperience, formatSalary } from '../../utils/formatters.js'
 import { hasPassedDeadline } from '../../utils/jobDates.js'
 import { isRequestCanceled } from '../../utils/isRequestCanceled.js'
 import useJobApplication from '../../hooks/useJobApplication.js'
@@ -24,6 +26,35 @@ function DetailSection({ title, content }) {
       <h2>{title}</h2>
       <p>{content}</p>
     </section>
+  )
+}
+
+function CompanyIdentity({ job, companyName }) {
+  const companyId = Number(job.company?.id)
+  const hasValidCompanyId = Number.isSafeInteger(companyId) && companyId > 0
+
+  const identity = (
+    <>
+      <CompanyAvatar
+        companyName={job.company?.name}
+        jobTitle={job.title}
+        logoUrl={job.company?.logoUrl}
+      />
+      <span className={styles.companyInfo}>
+        <span className={styles.jobTag}>ĐANG TUYỂN</span>
+        <span className={styles.companyName}>{companyName}</span>
+      </span>
+    </>
+  )
+
+  if (!hasValidCompanyId) {
+    return <div className={styles.companyIdentity}>{identity}</div>
+  }
+
+  return (
+    <Link className={styles.companyIdentityLink} to={`/companies/${companyId}`}>
+      {identity}
+    </Link>
   )
 }
 
@@ -76,6 +107,7 @@ function JobDetailContent({ id }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [retryCount, setRetryCount] = useState(0)
+  const [relatedRetryCount, setRelatedRetryCount] = useState(0)
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false)
   const jobId = /^\d+$/.test(id || '') ? Number(id) : NaN
   const isValidId = Number.isSafeInteger(jobId) && jobId > 0
@@ -84,6 +116,12 @@ function JobDetailContent({ id }) {
     job: null,
     error: '',
   }))
+  const [relatedRequest, setRelatedRequest] = useState({
+    status: isValidId ? 'loading' : 'idle',
+    items: [],
+    matchType: null,
+    error: '',
+  })
 
   useEffect(() => {
     if (!isValidId) return undefined
@@ -117,9 +155,9 @@ function JobDetailContent({ id }) {
   }, [id, isValidId, jobId, retryCount])
 
   const job = request.job
-  const companyName = job?.company?.name || `Mã công ty ${job?.companyId}`
-  const companyInitial = getCompanyInitial(job?.company?.name, 'C')
-  const categoryName = job?.category?.name || `Danh mục #${job?.categoryId}`
+  const relatedJobId = request.status === 'success' ? job?.id : null
+  const companyName = job?.company?.name?.trim() || 'Nhà tuyển dụng'
+  const categoryName = job?.category?.name?.trim() || 'Danh mục không xác định'
   const isClosed = job ? isJobClosed(job) : false
   const application = useJobApplication(jobId, isClosed, request.status === 'success')
   const applyButtonState = getApplyButtonState({
@@ -138,6 +176,38 @@ function JobDetailContent({ id }) {
     || application.hasApplied
     || application.isChecking
     || application.isApplySubmitting
+
+  useEffect(() => {
+    if (relatedJobId === null || relatedJobId === undefined) return undefined
+
+    const controller = new AbortController()
+
+    async function loadRelatedJobs() {
+      try {
+        const result = await getRelatedJobs(relatedJobId, { signal: controller.signal })
+        if (controller.signal.aborted) return
+
+        setRelatedRequest({
+          status: 'success',
+          items: result.items,
+          matchType: result.matchType,
+          error: '',
+        })
+      } catch (requestError) {
+        if (controller.signal.aborted || isRequestCanceled(requestError)) return
+
+        setRelatedRequest({
+          status: 'error',
+          items: [],
+          matchType: null,
+          error: requestError.message || 'Không thể tải việc làm gợi ý.',
+        })
+      }
+    }
+
+    loadRelatedJobs()
+    return () => controller.abort()
+  }, [relatedJobId, relatedRetryCount])
 
   function handleApplyClick() {
     if (!application.isAuthenticated) {
@@ -163,6 +233,11 @@ function JobDetailContent({ id }) {
   function handleRetry() {
     setRequest({ status: 'loading', job: null, error: '' })
     setRetryCount((count) => count + 1)
+  }
+
+  function handleRelatedRetry() {
+    setRelatedRequest({ status: 'loading', items: [], matchType: null, error: '' })
+    setRelatedRetryCount((count) => count + 1)
   }
 
   return (
@@ -215,57 +290,59 @@ function JobDetailContent({ id }) {
         )}
 
         {request.status === 'success' && job && (
-          <div className={styles.jobLayout}>
-            <article className={styles.jobContent}>
-              <header className={styles.jobHeader}>
-                <div className={styles.jobTopline}>
-                  <div className={styles.jobIdentity}>
-                    <span className={styles.companyLogo} aria-hidden="true">{companyInitial}</span>
-                    <div className={styles.companyInfo}>
-                      <span className={styles.jobTag}>ĐANG TUYỂN</span>
-                      <p className={styles.companyName}>{companyName}</p>
+          <>
+            <div className={styles.jobLayout}>
+              <article className={styles.jobContent}>
+                <header className={styles.jobHeader}>
+                  <div className={styles.jobTopline}>
+                    <div className={styles.jobIdentity}>
+                      <CompanyIdentity job={job} companyName={companyName} />
                     </div>
+                    <span className={styles.deadline}>{formatDeadline(job.dueDate)}</span>
                   </div>
-                  <span className={styles.deadline}>{formatDeadline(job.dueDate)}</span>
+                  <h1>{job.title || 'Vị trí tuyển dụng'}</h1>
+
+                  <div className={styles.jobMeta}>
+                    <span>
+                      <i className="fa-solid fa-money-bill-wave" aria-hidden="true" />
+                      {formatSalary(job.minSalary, job.maxSalary)}
+                    </span>
+                    <span>
+                      <i className="fa-regular fa-clock" aria-hidden="true" />
+                      {formatExperience(job.experience)}
+                    </span>
+                    {job.workType && (
+                      <span><i className="fa-solid fa-house" aria-hidden="true" />{job.workType}</span>
+                    )}
+                    {job.workingTime && (
+                      <span><i className="fa-regular fa-calendar" aria-hidden="true" />{job.workingTime}</span>
+                    )}
+                  </div>
+                </header>
+
+                <div className={styles.jobSections}>
+                  <DetailSection title="Mô tả công việc" content={job.description} />
+                  <DetailSection title="Yêu cầu ứng viên" content={job.requirement} />
+                  <DetailSection title="Quyền lợi" content={job.benefit} />
+                  <DetailSection title="Trình độ" content={job.qualification} />
                 </div>
-                <h1>{job.title || 'Vị trí tuyển dụng'}</h1>
+              </article>
 
-                <div className={styles.jobMeta}>
-                  <span>
-                    <i className="fa-solid fa-money-bill-wave" aria-hidden="true" />
-                    {formatSalary(job.minSalary, job.maxSalary)}
-                  </span>
-                  <span>
-                    <i className="fa-regular fa-clock" aria-hidden="true" />
-                    {formatExperience(job.experience)}
-                  </span>
-                  {job.workType && (
-                    <span><i className="fa-solid fa-house" aria-hidden="true" />{job.workType}</span>
-                  )}
-                  {job.workingTime && (
-                    <span><i className="fa-regular fa-calendar" aria-hidden="true" />{job.workingTime}</span>
-                  )}
-                </div>
-              </header>
-
-              <div className={styles.jobSections}>
-                <DetailSection title="Mô tả công việc" content={job.description} />
-                <DetailSection title="Yêu cầu ứng viên" content={job.requirement} />
-                <DetailSection title="Quyền lợi" content={job.benefit} />
-                <DetailSection title="Trình độ" content={job.qualification} />
-              </div>
-            </article>
-
-            <JobDetailSidebar
-              application={application}
-              categoryName={categoryName}
-              companyName={companyName}
-              isApplyDisabled={isApplyDisabled}
-              onApply={handleApplyClick}
-              state={applyButtonState}
-              job={job}
+              <JobDetailSidebar
+                application={application}
+                categoryName={categoryName}
+                companyName={companyName}
+                isApplyDisabled={isApplyDisabled}
+                onApply={handleApplyClick}
+                state={applyButtonState}
+                job={job}
+              />
+            </div>
+            <RelatedJobsSection
+              request={relatedRequest}
+              onRetry={handleRelatedRetry}
             />
-          </div>
+          </>
         )}
       </div>
 
@@ -289,6 +366,11 @@ function JobDetailContent({ id }) {
 
 function JobDetailPage() {
   const { id } = useParams()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [id])
+
   return <JobDetailContent key={id} id={id} />
 }
 

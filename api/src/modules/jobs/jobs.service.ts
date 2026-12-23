@@ -32,12 +32,18 @@ type JobListOptions = {
     limit?: string;
     keyword?: string;
     workType?: string;
+    companyId?: string;
 };
 
 type PaginatedJobList = {
     items: JobEntity[];
     workTypes: string[];
     pagination: PaginationMeta;
+};
+
+type RelatedJobList = {
+    items: JobEntity[];
+    matchType: 'category' | 'latest';
 };
 
 @Injectable()
@@ -53,21 +59,7 @@ export class JobService extends BaseService<JobEntity> {
 
     async getPaginatedListWithRelations(options: JobListOptions): Promise<PaginatedJobList> {
         const paginationOptions = parsePaginationParams(options.page, options.limit);
-        const jobsQuery = this.jobRepository
-            .createQueryBuilder('job')
-            .leftJoinAndMapOne(
-                'job.category',
-                CategoryEntity,
-                'category',
-                'category.id = job.categoryId',
-            )
-            .leftJoinAndMapOne(
-                'job.company',
-                CompanyEntity,
-                'company',
-                'company.id = job.companyId',
-            )
-            .where('job.deletedAt IS NULL');
+        const jobsQuery = this.createPublicJobsQuery();
 
         const keyword = options.keyword?.trim();
         if (keyword) {
@@ -87,6 +79,19 @@ export class JobService extends BaseService<JobEntity> {
         const workType = options.workType?.trim();
         if (workType && workType !== 'all') {
             jobsQuery.andWhere('job.workType = :workType', { workType });
+        }
+
+        if (options.companyId !== undefined) {
+            if (!/^[1-9]\d*$/.test(options.companyId)) {
+                throw new BadRequestException('Mã công ty không hợp lệ');
+            }
+
+            const companyId = Number(options.companyId);
+            if (!Number.isSafeInteger(companyId)) {
+                throw new BadRequestException('Mã công ty không hợp lệ');
+            }
+
+            jobsQuery.andWhere('job.companyId = :companyId', { companyId });
         }
 
         const jobsPromise = jobsQuery
@@ -116,7 +121,9 @@ export class JobService extends BaseService<JobEntity> {
         const rows = await this.jobRepository
             .createQueryBuilder('job')
             .select('DISTINCT job.workType', 'work_type')
-            .where('job.deletedAt IS NULL')
+            .where('job.active = true')
+            .andWhere('job.deletedAt IS NULL')
+            .andWhere('(job.dueDate IS NULL OR job.dueDate >= CURRENT_DATE)')
             .andWhere('job.workType IS NOT NULL')
             .andWhere("TRIM(job.workType) <> ''")
             .orderBy('job.workType', 'ASC')
@@ -131,6 +138,55 @@ export class JobService extends BaseService<JobEntity> {
 
     private escapeLikePattern(value: string): string {
         return value.replace(/[!%_]/g, '!$&');
+    }
+
+    async getRelatedJobs(jobId: number): Promise<RelatedJobList> {
+        const currentJob = await this.jobRepository.findOne({ where: { id: jobId } });
+        if (!currentJob) {
+            throw new NotFoundException(`Entity with ID ${jobId} not found`);
+        }
+
+        const jobsInSameCategory = await this.createPublicJobsQuery()
+            .andWhere('job.id != :jobId', { jobId })
+            .andWhere('job.categoryId = :categoryId', { categoryId: currentJob.categoryId })
+            .orderBy('job.createdAt', 'DESC')
+            .addOrderBy('job.id', 'DESC')
+            .take(4)
+            .getMany();
+
+        if (jobsInSameCategory.length > 0) {
+            return { items: jobsInSameCategory, matchType: 'category' };
+        }
+
+        const latestJobs = await this.createPublicJobsQuery()
+            .andWhere('job.id != :jobId', { jobId })
+            .andWhere('job.categoryId != :categoryId', { categoryId: currentJob.categoryId })
+            .orderBy('job.createdAt', 'DESC')
+            .addOrderBy('job.id', 'DESC')
+            .take(4)
+            .getMany();
+
+        return { items: latestJobs, matchType: 'latest' };
+    }
+
+    private createPublicJobsQuery() {
+        return this.jobRepository
+            .createQueryBuilder('job')
+            .leftJoinAndMapOne(
+                'job.category',
+                CategoryEntity,
+                'category',
+                'category.id = job.categoryId',
+            )
+            .leftJoinAndMapOne(
+                'job.company',
+                CompanyEntity,
+                'company',
+                'company.id = job.companyId',
+            )
+            .where('job.active = true')
+            .andWhere('job.deletedAt IS NULL')
+            .andWhere('(job.dueDate IS NULL OR job.dueDate >= CURRENT_DATE)');
     }
 
     async getForCompany(userId: number): Promise<JobEntity[]> {

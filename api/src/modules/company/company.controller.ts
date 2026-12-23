@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Req, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Req, UseGuards, UseInterceptors } from "@nestjs/common";
 import type { Request } from "express";
 import { TransformInterceptor } from "../common/interceptors/transform.interceptor.js";
 import { CompanyService } from "./company.service.js";
@@ -8,13 +8,14 @@ import { UserRole } from "../users/entities/user.entity.js";
 import { Roles } from "../auth/decorators/roles.decorator.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { RolesGuard } from "../auth/guards/roles.guard.js";
+import { PublicCompanyDTO } from "./dto/public-company.dto.js";
 
 type AuthenticatedRequest = Request & {
     user: { sub: number; role: UserRole };
 };
 
 @UseInterceptors(TransformInterceptor)
-@Controller('company')
+@Controller(['company', 'companies'])
 export class CompanyController {
     constructor(private companyService: CompanyService) {}
 
@@ -48,11 +49,13 @@ export class CompanyController {
     @ApiResponse({ 
         status: 200, 
         description: 'Lấy danh sách công ty thành công', 
-        type: [CompanyDTO] 
+        type: [PublicCompanyDTO]
     })
-    async findAll() {
-        const companies = await this.companyService.getActiveList();
-        return CompanyDTO.fromPlainArray(companies);
+    async findAll(
+        @Query('keyword') keyword?: string,
+        @Query('hiringOnly') hiringOnly?: string,
+    ): Promise<PublicCompanyDTO[]> {
+        return this.companyService.getPublicList(keyword, hiringOnly === 'true');
     }
 
     @ApiBearerAuth('access-token')
@@ -77,15 +80,14 @@ export class CompanyController {
     @ApiResponse({ 
         status: 200, 
         description: 'Lấy công ty thành công', 
-        type: CompanyDTO 
+        type: PublicCompanyDTO
     })
     @ApiResponse({ 
         status: 404, 
         description: 'Lấy công ty thất bại' 
     })
-    async findOne(@Param('id', ParseIntPipe) id: number): Promise<CompanyDTO> {
-        const company = await this.companyService.getOne(id);
-        return CompanyDTO.fromPlain(company);
+    async findOne(@Param('id', ParseIntPipe) id: number): Promise<PublicCompanyDTO> {
+        return this.companyService.getPublicById(id);
     }
 
 

@@ -17,6 +17,7 @@ export async function getJobs({
   limit = 10,
   keyword = '',
   workType = '',
+  companyId,
   signal,
 } = {}) {
   const result = await requestJob('GET', '/jobs', undefined, signal, {
@@ -24,6 +25,7 @@ export async function getJobs({
     limit,
     keyword: keyword || undefined,
     workType: workType && workType !== 'all' ? workType : undefined,
+    companyId: companyId || undefined,
   })
 
   if (!result || typeof result !== 'object' || Array.isArray(result)) {
@@ -44,6 +46,19 @@ export async function getJobById(id, { signal } = {}) {
   }
 
   return job
+}
+
+export async function getRelatedJobs(id, { signal } = {}) {
+  const result = await requestJob('GET', `/jobs/${id}/related`, undefined, signal)
+
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    throw new Error('API việc làm liên quan trả dữ liệu không đúng định dạng.')
+  }
+  if (!Array.isArray(result.items) || !['category', 'latest'].includes(result.matchType)) {
+    throw new Error('API việc làm liên quan thiếu danh sách hoặc tiêu chí phù hợp.')
+  }
+
+  return result
 }
 
 export async function getMyJobs({ signal } = {}) {

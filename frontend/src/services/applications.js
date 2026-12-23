@@ -12,7 +12,7 @@ function normalizeApplicationError(error, operation) {
   } else if (status === 409) {
     message = responseMessage || 'Hồ sơ đã được cập nhật. Vui lòng tải lại danh sách.'
   } else if (status === 403 && operation === 'apply') {
-    message = 'Tài khoản không có quyền ứng tuyển. Vui lòng dùng tài khoản ứng viên.'
+    message = responseMessage || 'Tài khoản không có quyền ứng tuyển. Vui lòng dùng tài khoản ứng viên.'
   } else if (status === 403) {
     message = responseMessage || 'Bạn không có quyền cập nhật hồ sơ ứng tuyển này.'
   } else if (status === 401) {

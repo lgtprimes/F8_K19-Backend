@@ -1,0 +1,117 @@
+.card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e8eeea;
+  border-radius: 14px;
+  background: #fff;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.cardClickable {
+  cursor: pointer;
+}
+
+.cardClickable:hover,
+.cardClickable:focus-within {
+  transform: translateY(-2px);
+  border-color: #bdd9ca;
+  box-shadow: 0 9px 24px rgba(24,62,43,.07);
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.name {
+  overflow: hidden;
+  margin: 0;
+  color: #253b31;
+  font: 700 16px/1.45 'Manrope', sans-serif;
+  text-overflow: ellipsis;
+}
+
+.name a {
+  color: inherit;
+}
+
+.name a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.name a:hover {
+  color: var(--green-dark);
+}
+
+.cardClickable:focus-within .name a::after {
+  border-radius: 14px;
+  outline: 2px solid #16835d;
+  outline-offset: 3px;
+}
+
+.englishName {
+  margin: 3px 0 0;
+  color: #849089;
+  font-size: 11px;
+}
+
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 12px 0;
+  color: #65746c;
+  font-size: 12px;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.jobCount {
+  color: #27835d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.detailLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.detailLabel i {
+  transition: transform .18s ease;
+}
+
+.cardClickable:hover .detailLabel i,
+.cardClickable:focus-within .detailLabel i {
+  transform: translateX(3px);
+}
+
+@media (max-width: 520px) {
+  .card {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .name {
+    font-size: 14px;
+  }
+}

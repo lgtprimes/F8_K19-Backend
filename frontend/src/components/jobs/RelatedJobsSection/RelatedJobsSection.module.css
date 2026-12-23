@@ -1,0 +1,53 @@
+.section {
+  display: grid;
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.heading {
+  display: grid;
+  gap: 5px;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.heading h2 {
+  margin: 0;
+  color: #253b31;
+  font: 800 20px/1.4 'Manrope', sans-serif;
+}
+
+.jobGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.message,
+.error p {
+  margin: 0;
+  color: #78867e;
+  font-size: 12px;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid #e8eeea;
+  border-radius: 10px;
+  background: #fff;
+}
+
+@media (max-width: 780px) {
+  .jobGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,14 +1,23 @@
 import clsx from 'clsx'
 import { Link } from 'react-router-dom'
+import CompanyAvatar from '../../common/CompanyAvatar/CompanyAvatar.jsx'
 import { formatDeadline, formatExperience, formatSalary } from '../../../utils/formatters.js'
 import styles from './JobCard.module.css'
 
 function JobCard({ job }) {
+  const numericJobId = Number(job?.id)
+  const hasValidJobId = Number.isSafeInteger(numericJobId) && numericJobId > 0
+  const detailPath = hasValidJobId ? `/jobs/${numericJobId}` : ''
+  const companyName = job.company?.name?.trim()
+  const categoryName = job.category?.name?.trim()
+
   return (
-    <article className={styles.jobCard} key={job.id}>
-      <div className={styles.companyLogo} aria-hidden="true">
-        {(job.title || 'V').trim().charAt(0).toLocaleUpperCase('vi')}
-      </div>
+    <article className={clsx(styles.jobCard, hasValidJobId && styles.jobCardClickable)}>
+      <CompanyAvatar
+        companyName={companyName}
+        jobTitle={job.title}
+        logoUrl={job.company?.logoUrl}
+      />
 
       <div className={styles.jobCardMain}>
         <div className={styles.jobCardTopline}>
@@ -16,9 +25,11 @@ function JobCard({ job }) {
           <span className={styles.jobDeadline}>{formatDeadline(job.dueDate)}</span>
         </div>
         <h3 className={styles.jobTitle}>
-          <Link to={`/jobs/${job.id}`}>{job.title || 'Vị trí tuyển dụng'}</Link>
+          {hasValidJobId
+            ? <Link to={detailPath}>{job.title || 'Vị trí tuyển dụng'}</Link>
+            : job.title || 'Vị trí tuyển dụng'}
         </h3>
-        <p className={styles.companyName}>Nhà tuyển dụng <span>·</span> Mã công ty {job.companyId}</p>
+        <p className={styles.companyName}>{companyName || 'Nhà tuyển dụng'}</p>
 
         <div className={styles.jobMeta}>
           <span><b className={clsx(styles.metaIcon, styles.salaryIcon)}><i className="fa-solid fa-money-bill-wave" aria-hidden="true" /></b>{formatSalary(job.minSalary, job.maxSalary)}</span>
@@ -27,10 +38,10 @@ function JobCard({ job }) {
         </div>
 
         <div className={styles.jobCardBottom}>
-          <span className={styles.jobCategory}>Danh mục #{job.categoryId}</span>
-          <Link className={clsx('button', 'button-detail', styles.detailLink)} to={`/jobs/${job.id}`}>
-            Xem chi tiết <span aria-hidden="true"><i className="fa-solid fa-arrow-right" /></span>
-          </Link>
+          {categoryName && <span className={styles.jobCategory}>{categoryName}</span>}
+          <span className={clsx('button', 'button-detail', styles.detailLink)}>
+            Xem chi tiết <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+          </span>
         </div>
       </div>
     </article>

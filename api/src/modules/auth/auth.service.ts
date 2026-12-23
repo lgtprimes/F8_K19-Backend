@@ -3,8 +3,10 @@ import { UsersService } from "../users/users.service.js";
 import { JwtService } from "@nestjs/jwt";
 import { RegisterDto } from "./dto/register.dto.js";
 import { LoginDto } from "./dto/login.dto.js";
-import { UserRole } from "../users/entities/user.entity.js";
+import { UserEntity, UserRole } from "../users/entities/user.entity.js";
 import * as bcrypt from 'bcrypt';
+import { DataSource } from "typeorm";
+import { CandidateEntity } from "../candidates/entities/candidate.entity.js";
 
 
 @Injectable()
@@ -12,10 +14,43 @@ export class AuthService {
     constructor(
         private readonly usersService: UsersService,
         private readonly jwtService: JwtService,
+        private readonly dataSource: DataSource,
     ) {}
 
     async register(dto: RegisterDto) {
-        return this.createAccount(dto, UserRole.CANDIDATE);
+        const candidateName = dto.name?.trim();
+        if (!candidateName) {
+            throw new BadRequestException('Họ tên không được để trống');
+        }
+
+        const password = await bcrypt.hash(dto.password, 10);
+
+        return this.dataSource.transaction(async (manager) => {
+            const userRepository = manager.getRepository(UserEntity);
+            const existingUser = await userRepository.findOneBy({ email: dto.email });
+            if (existingUser) {
+                throw new BadRequestException('Email đã tồn tại');
+            }
+
+            const user = await userRepository.save({
+                email: dto.email,
+                password,
+                role: UserRole.CANDIDATE,
+            });
+
+            const candidateRepository = manager.getRepository(CandidateEntity);
+            await candidateRepository.save({
+                userId: user.id,
+                name: candidateName,
+                email: user.email,
+            });
+
+            return {
+                id: user.id,
+                email: user.email,
+                role: user.role,
+            };
+        });
     }
 
     async registerCompany(dto: RegisterDto) {

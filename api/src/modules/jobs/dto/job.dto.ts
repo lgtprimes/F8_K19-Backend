@@ -1,8 +1,33 @@
 import { IsDateString, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from "class-validator";
 import { BaseDTO } from "../../common/base.dto.js";
 import { Expose, Transform, Type } from "class-transformer";
-import { CategoryDTO } from "../../categories/dto/category.dto.js";
-import { CompanyDTO } from "../../company/dto/company.dto.js";
+import { CategoryEntity } from "../../categories/entities/category.entity.js";
+import { CompanyEntity } from "../../company/entities/company.entity.js";
+
+class JobCategorySummaryDTO {
+    @Expose()
+    @Transform(({ value }) => value == null ? value : Number(value))
+    id: number;
+
+    @Expose()
+    @IsString()
+    name: string;
+}
+
+class JobCompanySummaryDTO {
+    @Expose()
+    @Transform(({ value }) => value == null ? value : Number(value))
+    id: number;
+
+    @Expose()
+    @IsString()
+    name: string;
+
+    @Expose()
+    @IsOptional()
+    @IsString()
+    description?: string | null;
+}
 
 
 export class JobDTO extends BaseDTO {
@@ -83,10 +108,10 @@ export class JobDTO extends BaseDTO {
     workingTime?: string;
 
     @Expose()
-    @Type(() => CategoryDTO)
-    category?: CategoryDTO;
+    @Type(() => JobCategorySummaryDTO)
+    category?: CategoryEntity;
 
     @Expose()
-    @Type(() => CompanyDTO)
-    company?: CompanyDTO;
+    @Type(() => JobCompanySummaryDTO)
+    company?: CompanyEntity;
 }

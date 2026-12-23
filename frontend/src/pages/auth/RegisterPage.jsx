@@ -36,6 +36,8 @@ function RegisterPage({ accountType = USER_ROLES.CANDIDATE }) {
   const location = useLocation()
   const { login: setAuth } = useAuth()
   const config = REGISTER_CONFIG[accountType] || REGISTER_CONFIG[USER_ROLES.CANDIDATE]
+  const isCandidateRegistration = accountType !== USER_ROLES.COMPANY
+  const [candidateName, setCandidateName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -50,6 +52,10 @@ function RegisterPage({ accountType = USER_ROLES.CANDIDATE }) {
       setError('Vui lòng điền đầy đủ các thông tin.')
       return
     }
+    if (isCandidateRegistration && !candidateName.trim()) {
+      setError('Vui lòng nhập họ và tên.')
+      return
+    }
     if (password.length < 6) {
       setError('Mật khẩu cần có ít nhất 6 ký tự.')
       return
@@ -61,7 +67,12 @@ function RegisterPage({ accountType = USER_ROLES.CANDIDATE }) {
 
     setIsSubmitting(true)
     try {
-      const result = await config.submit({ email: email.trim(), password })
+      const registrationData = { email: email.trim(), password }
+      if (isCandidateRegistration) {
+        registrationData.name = candidateName.trim()
+      }
+
+      const result = await config.submit(registrationData)
       if (result?.accessToken) {
         setAuth(result)
         navigate(getSafeRedirectPath(location.state?.from), { replace: true })
@@ -93,6 +104,21 @@ function RegisterPage({ accountType = USER_ROLES.CANDIDATE }) {
       )}
 
       <form className={styles.authForm} onSubmit={handleSubmit}>
+        {isCandidateRegistration && (
+          <div className={styles.formField}>
+            <label htmlFor="register-name">Họ và tên</label>
+            <input
+              autoComplete="name"
+              id="register-name"
+              name="name"
+              type="text"
+              value={candidateName}
+              onChange={(event) => setCandidateName(event.target.value)}
+              required
+            />
+          </div>
+        )}
+
         <div className={styles.formField}>
           <label htmlFor="register-email">Email</label>
           <input

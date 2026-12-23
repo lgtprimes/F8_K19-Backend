@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useEffect } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AUTH_UNAUTHORIZED_EVENT } from '../api/axiosClient.js'
 import { useAuth } from '../context/auth-context.js'
 import ProfileDropdown from '../components/layout/ProfileDropdown/ProfileDropdown.jsx'
@@ -34,8 +34,19 @@ function MainLayout() {
           </a>
 
           <nav className={styles.mainNav} aria-label="Điều hướng chính">
-            <a className={clsx(styles.navLink, styles.navLinkActive)} href="#jobs">Tìm việc</a>
-            <a className={styles.navLink} href="#companies">Công ty</a>
+            <NavLink
+              className={({ isActive }) => clsx(styles.navLink, isActive && styles.navLinkActive)}
+              to="/#jobs"
+              end
+            >
+              Tìm việc
+            </NavLink>
+            <NavLink
+              className={({ isActive }) => clsx(styles.navLink, isActive && styles.navLinkActive)}
+              to="/companies"
+            >
+              Công ty
+            </NavLink>
             <a className={styles.navLink} href="#career-tips">Cẩm nang nghề nghiệp</a>
           </nav>
 
