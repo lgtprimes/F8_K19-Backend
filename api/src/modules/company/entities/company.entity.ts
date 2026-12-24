@@ -1,5 +1,4 @@
 import { Column, Entity, ForeignKey } from "typeorm";
-import { Expose } from "class-transformer";
 import { BaseEntity } from "../../common/base.entity.js";
 import { UserEntity } from "../../users/entities/user.entity.js";
 

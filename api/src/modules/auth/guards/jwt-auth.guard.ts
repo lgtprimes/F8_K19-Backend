@@ -22,7 +22,6 @@ export class JwtAuthGuard implements CanActivate {
     try {
       const payload = await this.jwtService.verifyAsync(token);
 
-      // Gắn thông tin user giải mã từ token vào request
       (request as Request & { user?: unknown }).user = payload;
       return true;
     } catch {

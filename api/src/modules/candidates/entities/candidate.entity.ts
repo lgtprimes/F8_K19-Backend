@@ -21,7 +21,7 @@ export class CandidateEntity extends BaseEntity {
     email: string | null;
 
     @Column({ type: 'text', nullable: true })
-    gender: string | null; // Có thể mở rộng thành Enum (nếu cần)
+    gender: string | null;
 
     @Column({ type: 'int', nullable: true })
     province_id: number | null;

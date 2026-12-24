@@ -3,18 +3,12 @@ import { NotFoundException } from "@nestjs/common";
 
 import {
     DeepPartial,
-    ObjectLiteral,
+    QueryDeepPartialEntity,
     Repository,
     SelectQueryBuilder,
 } from "typeorm";
 
 import { BaseEntity } from "./base.entity.js";
-
-interface QueryOptions<Entity> {
-    fields?: (keyof Entity)[];
-    condition?: string;
-    parameters?: ObjectLiteral;
-}
 
 export abstract class BaseService<Entity extends BaseEntity> {
     protected readonly alias = "entity";
@@ -23,48 +17,16 @@ export abstract class BaseService<Entity extends BaseEntity> {
         protected readonly repository: Repository<Entity>,
     ) {}
 
-    // CREATE QUERY BUILDER
     protected createQueryBuilder(): SelectQueryBuilder<Entity> {
         return this.repository.createQueryBuilder(this.alias);
     }
 
-    // HANDLE SELECT
-    protected handleSelect(
-        fields?: (keyof Entity)[],
-    ): SelectQueryBuilder<Entity> {
-        const query = this.createQueryBuilder();
-
-        if (fields?.length) {
-            query.select(
-                fields.map(
-                    (field) => `${this.alias}.${String(field)}`,
-                ),
-            );
-        }
-
-        return query;
-    }
-
-    // HANDLE FIND
-    protected handleFind(
-        query: SelectQueryBuilder<Entity>,
-        condition?: string,
-        parameters?: ObjectLiteral,
-    ): SelectQueryBuilder<Entity> {
-        if (condition) {
-            query.andWhere(condition, parameters);
-        }
-
-        return query;
-    }
-
-    // CREATE
     async create(data: DeepPartial<Entity>): Promise<Entity> {
         const result = await this.repository
             .createQueryBuilder()
             .insert()
             .into(this.repository.target)
-            .values(data as any)
+            .values(data as QueryDeepPartialEntity<Entity>)
             .execute();
 
         const id =
@@ -79,32 +41,14 @@ export abstract class BaseService<Entity extends BaseEntity> {
         return this.getOne(Number(id));
     }
 
-    // GET LIST
-    async getList(
-        options: QueryOptions<Entity> = {},
-    ): Promise<Entity[]> {
-        let query = this.handleSelect(options.fields);
-
-        query = this.handleFind(
-            query,
-            options.condition,
-            options.parameters,
-        );
-
-        return query.getMany();
+    async getList(): Promise<Entity[]> {
+        return this.createQueryBuilder().getMany();
     }
 
-    // GET ONE
     async getOne(id: number): Promise<Entity> {
-        let query = this.handleSelect();
-
-        query = this.handleFind(
-            query,
-            `${this.alias}.id = :id`,
-            { id },
-        );
-
-        const entity = await query.getOne();
+        const entity = await this.createQueryBuilder()
+            .where(`${this.alias}.id = :id`, { id })
+            .getOne();
 
         if (!entity) {
             throw new NotFoundException(
@@ -115,7 +59,6 @@ export abstract class BaseService<Entity extends BaseEntity> {
         return entity;
     }
 
-    // UPDATE
     async update(
         id: number,
         data: DeepPartial<Entity>,
@@ -124,7 +67,7 @@ export abstract class BaseService<Entity extends BaseEntity> {
             await this.repository
                 .createQueryBuilder()
                 .update(this.repository.target)
-                .set(data as any)
+                .set(data as QueryDeepPartialEntity<Entity>)
                 .where("id = :id", { id })
                 .execute();
         }
@@ -132,7 +75,6 @@ export abstract class BaseService<Entity extends BaseEntity> {
         return this.getOne(id);
     }
 
-    // REMOVE
     async remove(id: number): Promise<void> {
         const result = await this.repository
             .createQueryBuilder()

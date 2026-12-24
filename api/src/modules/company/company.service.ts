@@ -13,6 +13,7 @@ import { UserEntity, UserRole } from "../users/entities/user.entity.js";
 import { UpdateCompanyDTO } from "./dto/update-company.dto.js";
 import { JobEntity } from "../jobs/entities/job.entity.js";
 import { PublicCompanyDTO } from "./dto/public-company.dto.js";
+import { PUBLIC_JOB_FILTER } from "../common/public-job-filter.js";
 
 type PublicCompanyRaw = {
   id: number | string;
@@ -78,7 +79,7 @@ export class CompanyService extends BaseService<CompanyEntity> {
         .leftJoin(
           JobEntity,
           'job',
-          'job.companyId = company.id AND job.active = true AND job.deletedAt IS NULL AND (job.dueDate IS NULL OR job.dueDate >= CURRENT_DATE)',
+          `job.companyId = company.id AND ${PUBLIC_JOB_FILTER}`,
         )
         .select('company.id', 'id')
         .addSelect('company.name', 'name')
@@ -109,8 +110,16 @@ export class CompanyService extends BaseService<CompanyEntity> {
     override async create(data: DeepPartial<CompanyEntity>) {
     try {
       return await super.create(data);
-    } catch (error: any) {
-      const dbCode = error?.code ?? error?.driverError?.code;
+      } catch (error: unknown) {
+        let dbCode: unknown;
+        if (typeof error === 'object' && error !== null) {
+          const databaseError = error as {
+            code?: unknown;
+            driverError?: { code?: unknown };
+          };
+          dbCode = databaseError.code ?? databaseError.driverError?.code;
+        }
+
       if (dbCode === '23505') {
         throw new ConflictException('Mã số thuế hoặc dữ liệu duy nhất đã tồn tại');
       }
