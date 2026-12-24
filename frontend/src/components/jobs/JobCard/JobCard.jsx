@@ -16,7 +16,6 @@ function JobCard({ job }) {
     <article className={clsx(styles.jobCard, hasValidJobId && styles.jobCardClickable)}>
       <CompanyAvatar
         companyName={companyName}
-        jobTitle={job.title}
         logoUrl={job.company?.logoUrl}
       />
 

@@ -1,104 +1,22 @@
 import clsx from 'clsx'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CompanyAvatar from '../../components/common/CompanyAvatar/CompanyAvatar.jsx'
 import Pagination from '../../components/common/Pagination/Pagination.jsx'
 import JobCard from '../../components/jobs/JobCard/JobCard.jsx'
-import { getCompanyById } from '../../services/company.js'
-import { getJobs } from '../../services/jobs.js'
+import useCompanyDetail from '../../hooks/useCompanyDetail.js'
 import { isSafeHttpUrl } from '../../utils/formatters.js'
-import { parsePositiveSafeInteger } from '../../utils/ids.js'
-import { isRequestCanceled } from '../../utils/isRequestCanceled.js'
 import styles from './CompanyDetailPage.module.css'
 
-const JOBS_PER_PAGE = 10
-
 function CompanyDetailContent({ id }) {
-  const companyId = parsePositiveSafeInteger(id)
-  const [companyRequest, setCompanyRequest] = useState({
-    status: companyId === null ? 'invalid' : 'loading',
-    company: null,
-    error: '',
-  })
-  const [jobsRequest, setJobsRequest] = useState({
-    status: companyId === null ? 'idle' : 'loading',
-    items: [],
-    pagination: null,
-    error: '',
-  })
-  const [jobPage, setJobPage] = useState(1)
-  const [reloadKey, setReloadKey] = useState(0)
+  const {
+    companyRequest,
+    jobsRequest,
+    jobPage,
+    retryRequests,
+    changeJobPage,
+  } = useCompanyDetail(id)
   const previousJobPage = useRef(jobPage)
-
-  useEffect(() => {
-    if (companyId === null) return undefined
-
-    const controller = new AbortController()
-    let active = true
-
-    async function loadCompany() {
-      try {
-        const company = await getCompanyById(companyId, { signal: controller.signal })
-        if (active) setCompanyRequest({ status: 'success', company, error: '' })
-      } catch (requestError) {
-        if (!active || isRequestCanceled(requestError)) return
-
-        const status = requestError.response?.status || requestError.status
-        setCompanyRequest({
-          status: status === 404 ? 'not-found' : 'error',
-          company: null,
-          error: requestError.message || 'Không thể tải thông tin công ty.',
-        })
-      }
-    }
-
-    loadCompany()
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [companyId, reloadKey])
-
-  useEffect(() => {
-    if (companyId === null) return undefined
-
-    const controller = new AbortController()
-    let active = true
-
-    async function loadCompanyJobs() {
-      try {
-        const result = await getJobs({
-          page: jobPage,
-          limit: JOBS_PER_PAGE,
-          companyId,
-          signal: controller.signal,
-        })
-        if (!active) return
-
-        setJobsRequest({
-          status: 'success',
-          items: result.items,
-          pagination: result.pagination,
-          error: '',
-        })
-      } catch (requestError) {
-        if (!active || isRequestCanceled(requestError)) return
-
-        setJobsRequest({
-          status: 'error',
-          items: [],
-          pagination: null,
-          error: requestError.message || 'Không thể tải danh sách việc làm.',
-        })
-      }
-    }
-
-    loadCompanyJobs()
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [companyId, jobPage, reloadKey])
 
   useEffect(() => {
     if (previousJobPage.current !== jobPage) {
@@ -109,17 +27,6 @@ function CompanyDetailContent({ id }) {
     }
     previousJobPage.current = jobPage
   }, [jobPage])
-
-  function retryRequests() {
-    setCompanyRequest({ status: 'loading', company: null, error: '' })
-    setJobsRequest({ status: 'loading', items: [], pagination: null, error: '' })
-    setReloadKey((key) => key + 1)
-  }
-
-  function changeJobPage(pageNumber) {
-    setJobsRequest({ status: 'loading', items: [], pagination: null, error: '' })
-    setJobPage(pageNumber)
-  }
 
   function renderError(title, message, notFound = false) {
     return (

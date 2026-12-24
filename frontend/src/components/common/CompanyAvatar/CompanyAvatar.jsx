@@ -17,13 +17,12 @@ function isValidLogoUrl(value) {
   }
 }
 
-function CompanyAvatar({ companyName, jobTitle, logoUrl, size = 'default' }) {
+function CompanyAvatar({ companyName, logoUrl, size = 'default' }) {
   const [failedLogoUrl, setFailedLogoUrl] = useState('')
   const trimmedLogoUrl = typeof logoUrl === 'string' ? logoUrl.trim() : ''
   const hasValidLogo = isValidLogoUrl(trimmedLogoUrl)
     && failedLogoUrl !== trimmedLogoUrl
-  const fallbackInitial = getCompanyInitial(jobTitle, 'V')
-  const initial = getCompanyInitial(companyName, fallbackInitial)
+  const initial = getCompanyInitial(companyName, '')
   const accessibleName = companyName?.trim() || 'nhà tuyển dụng'
   const avatarClassName = size === 'large'
     ? `${styles.avatar} ${styles.avatarLarge}`
@@ -45,7 +44,7 @@ function CompanyAvatar({ companyName, jobTitle, logoUrl, size = 'default' }) {
 
   return (
     <div className={avatarClassName} role="img" aria-label={`Logo ${accessibleName}`}>
-      {initial}
+      {initial || <i className="fa-regular fa-building" aria-hidden="true" />}
     </div>
   )
 }
