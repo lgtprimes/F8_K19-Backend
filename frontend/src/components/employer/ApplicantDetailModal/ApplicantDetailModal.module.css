@@ -52,24 +52,6 @@
 
 .statusBadge {
   padding: 5px 9px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.statusPending {
-  background: var(--status-pending-bg);
-  color: var(--status-pending-text);
-}
-
-.statusApproved {
-  background: var(--surface-mint);
-  color: var(--green-soft-text);
-}
-
-.statusRejected {
-  background: var(--error-bg);
-  color: var(--error-text);
 }
 
 .detailSection {

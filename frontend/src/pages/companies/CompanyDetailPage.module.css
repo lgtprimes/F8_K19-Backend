@@ -41,7 +41,7 @@
   padding: 25px;
   background:
     radial-gradient(circle at 90% 10%, rgba(255,255,255,.72), transparent 25%),
-    linear-gradient(120deg, #e5f5eb, #f3faf5 60%, #e9f4f3);
+    var(--brand-hero-gradient);
 }
 
 .bannerInfo {

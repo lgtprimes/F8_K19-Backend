@@ -7,22 +7,14 @@ import JobCard from '../../components/jobs/JobCard/JobCard.jsx'
 import { getCompanyById } from '../../services/company.js'
 import { getJobs } from '../../services/jobs.js'
 import { isSafeHttpUrl } from '../../utils/formatters.js'
+import { parsePositiveSafeInteger } from '../../utils/ids.js'
 import { isRequestCanceled } from '../../utils/isRequestCanceled.js'
 import styles from './CompanyDetailPage.module.css'
 
 const JOBS_PER_PAGE = 10
 
-function parseCompanyId(value) {
-  if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return null
-
-  const companyId = Number(value)
-  if (!Number.isSafeInteger(companyId)) return null
-
-  return companyId
-}
-
 function CompanyDetailContent({ id }) {
-  const companyId = parseCompanyId(id)
+  const companyId = parsePositiveSafeInteger(id)
   const [companyRequest, setCompanyRequest] = useState({
     status: companyId === null ? 'invalid' : 'loading',
     company: null,

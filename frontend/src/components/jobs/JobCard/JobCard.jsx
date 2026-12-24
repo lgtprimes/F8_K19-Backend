@@ -2,12 +2,13 @@ import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import CompanyAvatar from '../../common/CompanyAvatar/CompanyAvatar.jsx'
 import { formatDeadline, formatExperience, formatSalary } from '../../../utils/formatters.js'
+import { parsePositiveSafeInteger } from '../../../utils/ids.js'
 import styles from './JobCard.module.css'
 
 function JobCard({ job }) {
-  const numericJobId = Number(job?.id)
-  const hasValidJobId = Number.isSafeInteger(numericJobId) && numericJobId > 0
-  const detailPath = hasValidJobId ? `/jobs/${numericJobId}` : ''
+  const jobId = parsePositiveSafeInteger(job?.id)
+  const hasValidJobId = jobId !== null
+  const detailPath = hasValidJobId ? `/jobs/${jobId}` : ''
   const companyName = job.company?.name?.trim()
   const categoryName = job.category?.name?.trim()
 

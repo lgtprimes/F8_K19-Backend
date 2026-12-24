@@ -9,7 +9,7 @@
   align-items: center;
   background:
     radial-gradient(circle at 85% 20%, rgba(255,255,255,.55), transparent 25%),
-    linear-gradient(120deg, #e5f5eb, #f3faf5 60%, #e9f4f3);
+    var(--brand-hero-gradient);
 }
 
 .heroContent,

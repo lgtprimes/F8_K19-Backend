@@ -37,6 +37,11 @@
   --overlay-scrim: rgba(0, 0, 0, .48);
   --status-pending-bg: #fff7e6;
   --status-pending-text: #8c6914;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 20px;
+  --motion-fast: .18s ease;
+  --brand-hero-gradient: linear-gradient(120deg, #e5f5eb, #f3faf5 60%, #e9f4f3);
 }
 
 * {
@@ -113,14 +118,20 @@ a {
 }
 
 .button {
+  display: inline-flex;
   min-height: 40px;
+  align-items: center;
+  justify-content: center;
   padding: 0 17px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
   font-weight: 700;
-  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+  transition:
+    transform var(--motion-fast),
+    background var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .button:hover:not(:disabled) {

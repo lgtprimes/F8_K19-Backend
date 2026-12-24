@@ -2,7 +2,7 @@
   min-width: 0;
   padding: 21px 22px;
   border: 1px solid var(--border-card);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--card-shadow);
 }
@@ -19,7 +19,7 @@
   align-items: center;
   min-height: 25px;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 10px;
   font-weight: 800;
 }
@@ -88,8 +88,9 @@
 .statusButton,
 .closeButton,
 .confirmButton {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 36px;
   padding: 0 12px;
   font-size: 11px;

@@ -1,9 +1,10 @@
 import clsx from 'clsx'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import ApplicationStatusBadge from '../../components/common/ApplicationStatusBadge/ApplicationStatusBadge.jsx'
 import ApplicantDetailModal from '../../components/employer/ApplicantDetailModal/ApplicantDetailModal.jsx'
 import Modal from '../../components/common/Modal/Modal.jsx'
-import { APPLICATION_STATUS, APPLICATION_STATUS_META } from '../../constants/applicationStatus.js'
+import { APPLICATION_STATUS } from '../../constants/applicationStatus.js'
 import useJobApplications from '../../hooks/useJobApplications.js'
 import { formatApplicationDate, isSafeHttpUrl } from '../../utils/formatters.js'
 import { getEmployerJobStatus } from '../../utils/jobStatus.js'
@@ -110,7 +111,6 @@ function JobApplicationsContent({ jobId }) {
   }
 
   function renderApplication(application) {
-    const status = APPLICATION_STATUS_META[application.status]
     const isUpdating = isUpdatingApplication(application.id)
     const coverLetter = getCoverLetterExcerpt(application.coverLetter)
     const hasSafeCv = isSafeHttpUrl(application.cvUrl)
@@ -127,12 +127,10 @@ function JobApplicationsContent({ jobId }) {
               <p>{getApplicationEmail(application)}</p>
             </div>
           </div>
-          <span className={clsx(
-            styles.statusBadge,
-            status ? styles[`status${status.badge}`] : styles.statusUnknown,
-          )}>
-            {status?.label || 'Không xác định'}
-          </span>
+          <ApplicationStatusBadge
+            className={styles.statusBadge}
+            status={application.status}
+          />
         </div>
 
         <div className={styles.applicationMeta}>

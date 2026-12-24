@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import Modal from '../../common/Modal/Modal.jsx'
+import ApplicationStatusBadge from '../../common/ApplicationStatusBadge/ApplicationStatusBadge.jsx'
 import { APPLICATION_STATUS_META } from '../../../constants/applicationStatus.js'
 import { formatApplicationDate, isSafeHttpUrl } from '../../../utils/formatters.js'
 import styles from './ApplicantDetailModal.module.css'
@@ -38,9 +39,10 @@ function ApplicantDetailModal({ application, onClose }) {
             {candidate?.id != null && <span>Mã ứng viên #{candidate.id}</span>}
             <span>Ngày nộp {formatApplicationDate(application.createdAt)}</span>
             {status && (
-              <span className={clsx(styles.statusBadge, styles[`status${status.badge}`])}>
-                {status.label}
-              </span>
+              <ApplicationStatusBadge
+                className={styles.statusBadge}
+                status={application.status}
+              />
             )}
           </div>
 

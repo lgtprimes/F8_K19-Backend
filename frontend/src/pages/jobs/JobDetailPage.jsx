@@ -8,6 +8,7 @@ import JobDetailSidebar from '../../components/jobs/JobDetailSidebar/JobDetailSi
 import RelatedJobsSection from '../../components/jobs/RelatedJobsSection/RelatedJobsSection.jsx'
 import { getJobById, getRelatedJobs } from '../../services/jobs.js'
 import { formatDeadline, formatExperience, formatSalary } from '../../utils/formatters.js'
+import { parsePositiveSafeInteger } from '../../utils/ids.js'
 import { hasPassedDeadline } from '../../utils/jobDates.js'
 import { isRequestCanceled } from '../../utils/isRequestCanceled.js'
 import useJobApplication from '../../hooks/useJobApplication.js'
@@ -30,8 +31,8 @@ function DetailSection({ title, content }) {
 }
 
 function CompanyIdentity({ job, companyName }) {
-  const companyId = Number(job.company?.id)
-  const hasValidCompanyId = Number.isSafeInteger(companyId) && companyId > 0
+  const companyId = parsePositiveSafeInteger(job.company?.id)
+  const hasValidCompanyId = companyId !== null
 
   const identity = (
     <>
@@ -109,8 +110,8 @@ function JobDetailContent({ id }) {
   const [retryCount, setRetryCount] = useState(0)
   const [relatedRetryCount, setRelatedRetryCount] = useState(0)
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false)
-  const jobId = /^\d+$/.test(id || '') ? Number(id) : NaN
-  const isValidId = Number.isSafeInteger(jobId) && jobId > 0
+  const jobId = parsePositiveSafeInteger(id)
+  const isValidId = jobId !== null
   const [request, setRequest] = useState(() => ({
     status: isValidId ? 'loading' : 'not-found',
     job: null,

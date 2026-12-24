@@ -57,13 +57,12 @@
   align-items: center;
   width: fit-content;
   padding: 5px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 10px;
   font-weight: 700;
 }
 
-.jobStatusopen,
-.statusApproved {
+.jobStatusopen {
   background: var(--surface-mint);
   color: var(--green-soft-text);
 }
@@ -73,20 +72,9 @@
   color: var(--text-muted);
 }
 
-.jobStatusexpired,
-.statusPending {
+.jobStatusexpired {
   background: var(--status-pending-bg);
   color: var(--status-pending-text);
-}
-
-.statusRejected {
-  background: var(--error-bg);
-  color: var(--error-text);
-}
-
-.statusUnknown {
-  background: var(--surface-subtle);
-  color: var(--text-muted);
 }
 
 .pageHeader p {
@@ -150,7 +138,7 @@
 .loadingCard,
 .stateCard {
   border: 1px solid var(--border-card);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--card-shadow);
 }
