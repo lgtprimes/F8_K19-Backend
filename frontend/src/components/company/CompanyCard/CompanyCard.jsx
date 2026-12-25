@@ -1,11 +1,12 @@
 import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import CompanyAvatar from '../../common/CompanyAvatar/CompanyAvatar.jsx'
+import { parsePositiveSafeInteger } from '../../../utils/ids.js'
 import styles from './CompanyCard.module.css'
 
 function CompanyCard({ company }) {
-  const companyId = Number(company?.id)
-  const hasValidId = Number.isSafeInteger(companyId) && companyId > 0
+  const companyId = parsePositiveSafeInteger(company?.id)
+  const hasValidId = companyId !== null
   const companyName = company.name?.trim() || 'Nhà tuyển dụng'
   const description = company.description?.trim()
 

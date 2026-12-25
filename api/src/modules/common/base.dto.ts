@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Expose, plainToInstance, Transform, Type } from 'class-transformer'
+import {
+    ClassConstructor,
+    Expose,
+    plainToInstance,
+    Transform,
+    Type,
+} from 'class-transformer';
 
 export abstract class BaseDTO {
 
@@ -39,14 +45,13 @@ export abstract class BaseDTO {
     @ApiProperty({ description: 'Trạng thái hoạt động' })
     active: boolean;
 
-    static fromPlain<T>(this: new (...args: any[]) => T, obj: any): T {
+    static fromPlain<T, V>(this: ClassConstructor<T>, obj: V): T {
         return plainToInstance(this, obj, {
             excludeExtraneousValues: true,
         });
     }
 
-    // Hỗ trợ mảng các object:
-    static fromPlainArray<T>(this: new (...args: any[]) => T, objs: any[]): T[] {
+    static fromPlainArray<T, V>(this: ClassConstructor<T>, objs: V[]): T[] {
         return plainToInstance(this, objs, {
             excludeExtraneousValues: true,
         });

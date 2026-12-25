@@ -1,11 +1,11 @@
 import clsx from 'clsx'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import ApplicantCard from '../../components/employer/ApplicantCard/ApplicantCard.jsx'
 import ApplicantDetailModal from '../../components/employer/ApplicantDetailModal/ApplicantDetailModal.jsx'
 import Modal from '../../components/common/Modal/Modal.jsx'
-import { APPLICATION_STATUS, APPLICATION_STATUS_META } from '../../constants/applicationStatus.js'
+import { APPLICATION_STATUS } from '../../constants/applicationStatus.js'
 import useJobApplications from '../../hooks/useJobApplications.js'
-import { formatApplicationDate, isSafeHttpUrl } from '../../utils/formatters.js'
 import { getEmployerJobStatus } from '../../utils/jobStatus.js'
 import styles from './JobApplicationsPage.module.css'
 
@@ -15,21 +15,6 @@ const filters = [
   { id: APPLICATION_STATUS.APPROVED, label: 'Đã duyệt' },
   { id: APPLICATION_STATUS.REJECTED, label: 'Từ chối' },
 ]
-
-function getApplicationName(application) {
-  return application.candidate?.name?.trim() || 'Ứng viên chưa cập nhật tên'
-}
-
-function getApplicationEmail(application) {
-  return application.candidate?.email?.trim() || 'Ứng viên chưa cung cấp email'
-}
-
-function getCoverLetterExcerpt(value) {
-  const coverLetter = value?.trim()
-  if (!coverLetter) return ''
-  if (coverLetter.length <= 180) return coverLetter
-  return `${coverLetter.slice(0, 177)}...`
-}
 
 function JobApplicationsContent({ jobId }) {
   const [activeFilter, setActiveFilter] = useState('all')
@@ -109,80 +94,6 @@ function JobApplicationsContent({ jobId }) {
     }
   }
 
-  function renderApplication(application) {
-    const status = APPLICATION_STATUS_META[application.status]
-    const isUpdating = isUpdatingApplication(application.id)
-    const coverLetter = getCoverLetterExcerpt(application.coverLetter)
-    const hasSafeCv = isSafeHttpUrl(application.cvUrl)
-
-    return (
-      <article className={styles.applicantCard} key={application.id}>
-        <div className={styles.applicantHeader}>
-          <div className={styles.applicantIdentity}>
-            <span className={styles.avatar} aria-hidden="true">
-              {getApplicationName(application).charAt(0).toLocaleUpperCase('vi')}
-            </span>
-            <div className={styles.identityCopy}>
-              <h2>{getApplicationName(application)}</h2>
-              <p>{getApplicationEmail(application)}</p>
-            </div>
-          </div>
-          <span className={clsx(
-            styles.statusBadge,
-            status ? styles[`status${status.badge}`] : styles.statusUnknown,
-          )}>
-            {status?.label || 'Không xác định'}
-          </span>
-        </div>
-
-        <div className={styles.applicationMeta}>
-          <span>
-            <i className="fa-regular fa-calendar" aria-hidden="true" />
-            Nộp ngày {formatApplicationDate(application.createdAt)}
-          </span>
-          {hasSafeCv && (
-            <a href={application.cvUrl} target="_blank" rel="noopener noreferrer">
-              <i className="fa-solid fa-paperclip" aria-hidden="true" />
-              Xem CV
-            </a>
-          )}
-        </div>
-
-        {coverLetter && <p className={styles.coverLetter}>{coverLetter}</p>}
-
-        <div className={styles.cardActions}>
-          <button
-            className={clsx('button', 'button-outline', styles.detailButton)}
-            type="button"
-            onClick={() => setSelectedApplicationId(application.id)}
-          >
-            Xem hồ sơ
-          </button>
-          {application.status !== APPLICATION_STATUS.APPROVED && (
-            <button
-              className={clsx('button', 'button-search', styles.approveButton)}
-              type="button"
-              disabled={isUpdating}
-              onClick={() => approveApplication(application.id)}
-            >
-              {isUpdating ? 'Đang cập nhật...' : 'Duyệt'}
-            </button>
-          )}
-          {application.status !== APPLICATION_STATUS.REJECTED && (
-            <button
-              className={clsx('button', styles.rejectButton)}
-              type="button"
-              disabled={isUpdating}
-              onClick={() => openRejectionConfirmation(application.id)}
-            >
-              Từ chối
-            </button>
-          )}
-        </div>
-      </article>
-    )
-  }
-
   let content
   if (request.status === 'loading') {
     content = (
@@ -246,7 +157,16 @@ function JobApplicationsContent({ jobId }) {
   } else {
     content = (
       <div className={styles.applicantList}>
-        {visibleApplications.map(renderApplication)}
+        {visibleApplications.map((application) => (
+          <ApplicantCard
+            key={application.id}
+            application={application}
+            isUpdating={isUpdatingApplication(application.id)}
+            onView={setSelectedApplicationId}
+            onApprove={approveApplication}
+            onReject={openRejectionConfirmation}
+          />
+        ))}
       </div>
     )
   }
@@ -335,7 +255,10 @@ function JobApplicationsContent({ jobId }) {
         {rejectionApplication && (
           <div className={styles.rejectModalBody}>
             <p>
-              Bạn đang cập nhật hồ sơ của <strong>{getApplicationName(rejectionApplication)}</strong>.
+              Bạn đang cập nhật hồ sơ của{' '}
+              <strong>
+                {rejectionApplication.candidate?.name?.trim() || 'Ứng viên chưa cập nhật tên'}
+              </strong>.
             </p>
             <label>
               Ghi chú nội bộ (không bắt buộc)

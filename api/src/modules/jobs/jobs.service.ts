@@ -14,6 +14,7 @@ import {
     parsePaginationParams,
 } from "../common/pagination.js";
 import type { PaginationMeta } from "../common/pagination.js";
+import { PUBLIC_JOB_FILTER } from "../common/public-job-filter.js";
 
 type JobCategoryRaw = {
     job_id: number | string;
@@ -45,6 +46,20 @@ type RelatedJobList = {
     items: JobEntity[];
     matchType: 'category' | 'latest';
 };
+
+function attachCategorySummary(
+    job: JobEntity,
+    row: JobCategoryRaw | undefined,
+): void {
+    if (row?.category_summary_id == null) {
+        return;
+    }
+
+    job.category = Object.assign(new CategoryEntity(), {
+        id: Number(row.category_summary_id),
+        name: row.category_summary_name,
+    });
+}
 
 @Injectable()
 export class JobService extends BaseService<JobEntity> {
@@ -121,19 +136,13 @@ export class JobService extends BaseService<JobEntity> {
         const rows = await this.jobRepository
             .createQueryBuilder('job')
             .select('DISTINCT job.workType', 'work_type')
-            .where('job.active = true')
-            .andWhere('job.deletedAt IS NULL')
-            .andWhere('(job.dueDate IS NULL OR job.dueDate >= CURRENT_DATE)')
+            .where(PUBLIC_JOB_FILTER)
             .andWhere('job.workType IS NOT NULL')
             .andWhere("TRIM(job.workType) <> ''")
             .orderBy('job.workType', 'ASC')
             .getRawMany<{ work_type: string }>();
 
-        const workTypes: string[] = [];
-        for (const row of rows) {
-            workTypes.push(row.work_type);
-        }
-        return workTypes;
+        return rows.map((row) => row.work_type);
     }
 
     private escapeLikePattern(value: string): string {
@@ -184,9 +193,7 @@ export class JobService extends BaseService<JobEntity> {
                 'company',
                 'company.id = job.companyId',
             )
-            .where('job.active = true')
-            .andWhere('job.deletedAt IS NULL')
-            .andWhere('(job.dueDate IS NULL OR job.dueDate >= CURRENT_DATE)');
+            .where(PUBLIC_JOB_FILTER);
     }
 
     async getForCompany(userId: number): Promise<JobEntity[]> {
@@ -215,13 +222,7 @@ export class JobService extends BaseService<JobEntity> {
         );
 
         return entities.map((job) => {
-            const row = categoriesByJobId.get(job.id);
-            if (row?.category_summary_id != null) {
-                job.category = Object.assign(new CategoryEntity(), {
-                    id: Number(row.category_summary_id),
-                    name: row.category_summary_name,
-                });
-            }
+            attachCategorySummary(job, categoriesByJobId.get(job.id));
             return job;
         });
     }
@@ -246,12 +247,7 @@ export class JobService extends BaseService<JobEntity> {
         }
 
         const row = raw[0];
-        if (row?.category_summary_id != null) {
-            job.category = Object.assign(new CategoryEntity(), {
-                id: Number(row.category_summary_id),
-                name: row.category_summary_name,
-            });
-        }
+        attachCategorySummary(job, row);
         if (row?.company_summary_id != null) {
             job.company = Object.assign(new CompanyEntity(), {
                 id: Number(row.company_summary_id),

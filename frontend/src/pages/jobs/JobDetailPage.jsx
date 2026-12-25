@@ -6,10 +6,10 @@ import LoginPromptModal from '../../components/auth/LoginPromptModal/LoginPrompt
 import CompanyAvatar from '../../components/common/CompanyAvatar/CompanyAvatar.jsx'
 import JobDetailSidebar from '../../components/jobs/JobDetailSidebar/JobDetailSidebar.jsx'
 import RelatedJobsSection from '../../components/jobs/RelatedJobsSection/RelatedJobsSection.jsx'
-import { getJobById, getRelatedJobs } from '../../services/jobs.js'
+import useJobDetail from '../../hooks/useJobDetail.js'
 import { formatDeadline, formatExperience, formatSalary } from '../../utils/formatters.js'
+import { parsePositiveSafeInteger } from '../../utils/ids.js'
 import { hasPassedDeadline } from '../../utils/jobDates.js'
-import { isRequestCanceled } from '../../utils/isRequestCanceled.js'
 import useJobApplication from '../../hooks/useJobApplication.js'
 import styles from './JobDetailPage.module.css'
 
@@ -30,14 +30,13 @@ function DetailSection({ title, content }) {
 }
 
 function CompanyIdentity({ job, companyName }) {
-  const companyId = Number(job.company?.id)
-  const hasValidCompanyId = Number.isSafeInteger(companyId) && companyId > 0
+  const companyId = parsePositiveSafeInteger(job.company?.id)
+  const hasValidCompanyId = companyId !== null
 
   const identity = (
     <>
       <CompanyAvatar
         companyName={job.company?.name}
-        jobTitle={job.title}
         logoUrl={job.company?.logoUrl}
       />
       <span className={styles.companyInfo}>
@@ -106,56 +105,16 @@ function getApplyButtonState({
 function JobDetailContent({ id }) {
   const location = useLocation()
   const navigate = useNavigate()
-  const [retryCount, setRetryCount] = useState(0)
-  const [relatedRetryCount, setRelatedRetryCount] = useState(0)
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false)
-  const jobId = /^\d+$/.test(id || '') ? Number(id) : NaN
-  const isValidId = Number.isSafeInteger(jobId) && jobId > 0
-  const [request, setRequest] = useState(() => ({
-    status: isValidId ? 'loading' : 'not-found',
-    job: null,
-    error: '',
-  }))
-  const [relatedRequest, setRelatedRequest] = useState({
-    status: isValidId ? 'loading' : 'idle',
-    items: [],
-    matchType: null,
-    error: '',
-  })
-
-  useEffect(() => {
-    if (!isValidId) return undefined
-
-    const controller = new AbortController()
-
-    async function loadJob() {
-      try {
-        const job = await getJobById(jobId, { signal: controller.signal })
-        if (controller.signal.aborted) return
-
-        if (job.deletedAt) {
-          setRequest({ status: 'not-found', job: null, error: '' })
-          return
-        }
-
-        setRequest({ status: 'success', job, error: '' })
-      } catch (error) {
-        if (isRequestCanceled(error)) return
-
-        setRequest({
-          status: error.status === 404 ? 'not-found' : 'error',
-          job: null,
-          error: error.message || 'Không thể tải thông tin việc làm.',
-        })
-      }
-    }
-
-    loadJob()
-    return () => controller.abort()
-  }, [id, isValidId, jobId, retryCount])
+  const {
+    jobId,
+    request,
+    relatedRequest,
+    retry,
+    retryRelated,
+  } = useJobDetail(id)
 
   const job = request.job
-  const relatedJobId = request.status === 'success' ? job?.id : null
   const companyName = job?.company?.name?.trim() || 'Nhà tuyển dụng'
   const categoryName = job?.category?.name?.trim() || 'Danh mục không xác định'
   const isClosed = job ? isJobClosed(job) : false
@@ -177,38 +136,6 @@ function JobDetailContent({ id }) {
     || application.isChecking
     || application.isApplySubmitting
 
-  useEffect(() => {
-    if (relatedJobId === null || relatedJobId === undefined) return undefined
-
-    const controller = new AbortController()
-
-    async function loadRelatedJobs() {
-      try {
-        const result = await getRelatedJobs(relatedJobId, { signal: controller.signal })
-        if (controller.signal.aborted) return
-
-        setRelatedRequest({
-          status: 'success',
-          items: result.items,
-          matchType: result.matchType,
-          error: '',
-        })
-      } catch (requestError) {
-        if (controller.signal.aborted || isRequestCanceled(requestError)) return
-
-        setRelatedRequest({
-          status: 'error',
-          items: [],
-          matchType: null,
-          error: requestError.message || 'Không thể tải việc làm gợi ý.',
-        })
-      }
-    }
-
-    loadRelatedJobs()
-    return () => controller.abort()
-  }, [relatedJobId, relatedRetryCount])
-
   function handleApplyClick() {
     if (!application.isAuthenticated) {
       setIsLoginPromptOpen(true)
@@ -228,16 +155,6 @@ function JobDetailContent({ id }) {
         message: 'Vui lòng đăng nhập bằng tài khoản ứng viên để ứng tuyển.',
       },
     })
-  }
-
-  function handleRetry() {
-    setRequest({ status: 'loading', job: null, error: '' })
-    setRetryCount((count) => count + 1)
-  }
-
-  function handleRelatedRetry() {
-    setRelatedRequest({ status: 'loading', items: [], matchType: null, error: '' })
-    setRelatedRetryCount((count) => count + 1)
   }
 
   return (
@@ -269,7 +186,7 @@ function JobDetailContent({ id }) {
             <button
               className={clsx('button', 'button-search', styles.stateButton)}
               type="button"
-              onClick={handleRetry}
+              onClick={retry}
             >
               Thử lại
             </button>
@@ -340,7 +257,7 @@ function JobDetailContent({ id }) {
             </div>
             <RelatedJobsSection
               request={relatedRequest}
-              onRetry={handleRelatedRetry}
+              onRetry={retryRelated}
             />
           </>
         )}

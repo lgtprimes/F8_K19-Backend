@@ -1,10 +1,11 @@
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ApplicationStatusBadge from '../../components/common/ApplicationStatusBadge/ApplicationStatusBadge.jsx'
 import Modal from '../../components/common/Modal/Modal.jsx'
-import { APPLICATION_STATUS_META } from '../../constants/applicationStatus.js'
 import { getMyApplications } from '../../services/applications.js'
 import { formatApplicationDate, formatSalary, getCompanyInitial, isSafeHttpUrl } from '../../utils/formatters.js'
+import { parsePositiveSafeInteger } from '../../utils/ids.js'
 import { hasPassedDeadline } from '../../utils/jobDates.js'
 import { isRequestCanceled } from '../../utils/isRequestCanceled.js'
 import styles from './MyApplicationsPage.module.css'
@@ -62,10 +63,11 @@ function MyApplicationsPage() {
     const company = application.company
     const hasJob = job !== null && job !== undefined
     const hasCompany = company !== null && company !== undefined
+    const jobId = parsePositiveSafeInteger(job?.id)
     const jobIsActive = Boolean(job?.active)
       && !hasPassedDeadline(job?.dueDate, { treatDatePrefixAsDate: true })
+    const canOpenJob = jobIsActive && jobId !== null
     const jobTitle = hasJob ? job.title ?? '' : APPLICATION_FALLBACKS.job
-    const status = APPLICATION_STATUS_META[application.status]
 
     return (
       <article className={styles.applicationCard} key={application.id}>
@@ -75,8 +77,8 @@ function MyApplicationsPage() {
               {getCompanyInitial(company?.name, 'J')}
             </span>
             <div className={styles.jobInfo}>
-              {jobIsActive ? (
-                <Link className={styles.jobTitle} to={`/jobs/${job.id}`}>{jobTitle}</Link>
+              {canOpenJob ? (
+                <Link className={styles.jobTitle} to={`/jobs/${jobId}`}>{jobTitle}</Link>
               ) : (
                 <h2 className={styles.jobTitle}>{jobTitle}</h2>
               )}
@@ -85,12 +87,10 @@ function MyApplicationsPage() {
               </p>
             </div>
           </div>
-          <span className={clsx(
-            styles.statusBadge,
-            status ? styles[`status${status.badge}`] : styles.statusUnknown,
-          )}>
-            {status?.label || 'Không xác định'}
-          </span>
+          <ApplicationStatusBadge
+            className={styles.statusBadge}
+            status={application.status}
+          />
         </div>
 
         <div className={styles.applicationMeta}>

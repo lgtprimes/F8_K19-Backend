@@ -1,0 +1,28 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.statusPending {
+  background: var(--status-pending-bg);
+  color: var(--status-pending-text);
+}
+
+.statusApproved {
+  background: var(--surface-mint);
+  color: var(--green-soft-text);
+}
+
+.statusRejected {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.statusUnknown {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}

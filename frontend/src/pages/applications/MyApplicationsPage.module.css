@@ -45,7 +45,7 @@
 .loadingCard,
 .stateCard {
   border: 1px solid var(--border-card);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--card-shadow);
 }
@@ -111,29 +111,6 @@ a.jobTitle:hover {
 .statusBadge {
   flex: 0 0 auto;
   padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.statusPending {
-  background: var(--status-pending-bg);
-  color: var(--status-pending-text);
-}
-
-.statusApproved {
-  background: var(--surface-mint);
-  color: var(--green-soft-text);
-}
-
-.statusRejected {
-  background: var(--error-bg);
-  color: var(--error-text);
-}
-
-.statusUnknown {
-  background: var(--surface-subtle);
-  color: var(--text-muted);
 }
 
 .applicationMeta {

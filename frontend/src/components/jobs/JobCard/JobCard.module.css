@@ -3,9 +3,9 @@
   display: flex;
   gap: 16px;
   padding: 19px;
-  border: 1px solid #e8eeea;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--surface);
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 

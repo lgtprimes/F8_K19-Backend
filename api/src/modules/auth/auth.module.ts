@@ -1,9 +1,5 @@
 import { Module } from "@nestjs/common";
-import { TypeOrmModule } from "@nestjs/typeorm";
-import { RegisterDto } from "./dto/register.dto.js";
-import { LoginDto } from "./dto/login.dto.js";
 import { AuthService } from "./auth.service.js";
-import { UsersService } from "../users/users.service.js";
 import { AuthController } from "./auth.controller.js";
 import { UsersModule } from "../users/users.module.js";
 import { JwtModule } from "@nestjs/jwt";

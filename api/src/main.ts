@@ -3,20 +3,6 @@ import { AppModule } from './app.module.js';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger'
 import { ValidationPipe } from '@nestjs/common';
 
-
-
-/**
- * Điểm khởi chạy ứng dụng
- * Nhiệm vụ chính: Là điểm vào (entry point) đầu tiên của toàn bộ ứng dụng.
- * Chức năng: Gọi NestFactory để khởi tạo ứng dụng từ module gốc (AppModule) 
- * và gọi phương thức app.listen() để mở cổng (port) cho server bắt đầu hoạt động.
- */
-// async function bootstrap(): Promise<void> {
-//   const app = await NestFactory.create(AppModule);
-//   await app.listen(process.env.PORT ?? 3000);
-// }
-// await bootstrap();  
-
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 

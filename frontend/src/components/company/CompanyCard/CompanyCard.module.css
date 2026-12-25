@@ -4,9 +4,9 @@
   min-width: 0;
   gap: 16px;
   padding: 20px;
-  border: 1px solid #e8eeea;
+  border: 1px solid var(--border-card);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 

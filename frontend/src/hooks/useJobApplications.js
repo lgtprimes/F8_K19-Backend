@@ -4,24 +4,15 @@ import {
   updateApplicationStatus as updateApplicationStatusRequest,
 } from '../services/applications.js'
 import { getMyJobs } from '../services/jobs.js'
+import { parsePositiveSafeInteger } from '../utils/ids.js'
 import { isRequestCanceled } from '../utils/isRequestCanceled.js'
-
-function getValidJobId(jobId) {
-  const jobIdString = String(jobId ?? '')
-  if (!/^[1-9]\d*$/.test(jobIdString)) return null
-
-  const parsedJobId = Number(jobIdString)
-  if (!Number.isSafeInteger(parsedJobId)) return null
-
-  return parsedJobId
-}
 
 function getErrorMessage(error, fallback) {
   return error?.message || fallback
 }
 
 function useJobApplications(jobId) {
-  const numericJobId = getValidJobId(jobId)
+  const numericJobId = parsePositiveSafeInteger(jobId)
   const [request, setRequest] = useState(() => {
     if (numericJobId !== null) {
       return { status: 'loading', job: null, applications: [], error: '', errorKind: '' }

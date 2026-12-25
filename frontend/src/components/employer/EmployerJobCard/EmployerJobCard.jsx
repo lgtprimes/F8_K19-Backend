@@ -3,17 +3,21 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Modal from '../../common/Modal/Modal.jsx'
 import { formatDeadline, formatSalary } from '../../../utils/formatters.js'
+import { parsePositiveSafeInteger } from '../../../utils/ids.js'
 import styles from './EmployerJobCard.module.css'
 
 function EmployerJobCard({ job, status, isUpdating, onEdit, onUpdateStatus }) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const [actionError, setActionError] = useState('')
-  const hasValidJobId = Number.isSafeInteger(job?.id) && job.id > 0
+  const jobId = parsePositiveSafeInteger(job?.id)
+  const hasValidJobId = jobId !== null
 
   async function handleStatusUpdate(active) {
+    if (!hasValidJobId) return
+
     setActionError('')
     try {
-      await onUpdateStatus(job.id, active)
+      await onUpdateStatus(jobId, active)
       setIsConfirmOpen(false)
     } catch (error) {
       setActionError(error.message || 'Không thể cập nhật trạng thái tin.')
@@ -35,8 +39,8 @@ function EmployerJobCard({ job, status, isUpdating, onEdit, onUpdateStatus }) {
       </div>
 
       <h2 className={styles.title}>
-        {status.kind === 'open'
-          ? <Link to={`/jobs/${job.id}`}>{job.title}</Link>
+        {status.kind === 'open' && hasValidJobId
+          ? <Link to={`/jobs/${jobId}`}>{job.title}</Link>
           : job.title}
       </h2>
 
@@ -63,7 +67,7 @@ function EmployerJobCard({ job, status, isUpdating, onEdit, onUpdateStatus }) {
         {hasValidJobId ? (
           <Link
             className={clsx('button', styles.secondaryButton)}
-            to={`/employer/jobs/${job.id}/applications`}
+            to={`/employer/jobs/${jobId}/applications`}
           >
             Xem ứng viên
           </Link>
@@ -80,6 +84,7 @@ function EmployerJobCard({ job, status, isUpdating, onEdit, onUpdateStatus }) {
         <button
           className={clsx('button', styles.secondaryButton)}
           type="button"
+          disabled={!hasValidJobId}
           onClick={() => onEdit(job)}
         >
           Chỉnh sửa
@@ -88,7 +93,7 @@ function EmployerJobCard({ job, status, isUpdating, onEdit, onUpdateStatus }) {
           <button
             className={clsx('button', 'button-outline', styles.statusButton)}
             type="button"
-            disabled={isUpdating}
+            disabled={!hasValidJobId || isUpdating}
             onClick={() => handleStatusUpdate(true)}
           >
             {isUpdating ? 'Đang cập nhật...' : 'Mở lại'}
@@ -97,7 +102,7 @@ function EmployerJobCard({ job, status, isUpdating, onEdit, onUpdateStatus }) {
           <button
             className={clsx('button', styles.closeButton)}
             type="button"
-            disabled={isUpdating}
+            disabled={!hasValidJobId || isUpdating}
             onClick={() => {
               setActionError('')
               setIsConfirmOpen(true)
@@ -129,7 +134,7 @@ function EmployerJobCard({ job, status, isUpdating, onEdit, onUpdateStatus }) {
             <button
               className={clsx('button', styles.confirmButton)}
               type="button"
-              disabled={isUpdating}
+              disabled={!hasValidJobId || isUpdating}
               onClick={() => handleStatusUpdate(false)}
             >
               {isUpdating ? 'Đang đóng...' : 'Đóng tin'}
