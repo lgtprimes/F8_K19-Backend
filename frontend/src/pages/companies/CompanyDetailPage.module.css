@@ -157,7 +157,7 @@
 
 .infoCard {
   position: sticky;
-  top: 20px;
+  top: calc(var(--site-header-height) + 20px);
 }
 
 .infoCard h2 {

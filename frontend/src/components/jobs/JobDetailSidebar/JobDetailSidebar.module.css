@@ -1,6 +1,6 @@
 .jobSidebar {
   position: sticky;
-  top: 20px;
+  top: calc(var(--site-header-height) + 20px);
   display: grid;
   gap: 16px;
 }

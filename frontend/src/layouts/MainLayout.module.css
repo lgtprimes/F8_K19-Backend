@@ -7,10 +7,12 @@
 
 .siteHeader {
   flex-shrink: 0;
-  position: relative;
-  z-index: 2;
-  background: #fff;
-  border-bottom: 1px solid #edf0ee;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-card);
+  box-shadow: 0 3px 12px rgba(24, 62, 43, .08);
 }
 
 .mainContent {
